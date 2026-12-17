@@ -1,0 +1,1993 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Make Architect V10 — Pas à Pas Pratique, Éditeur de Nœuds & Export JSON</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%236D00CC'/%3E%3Cpath d='M9.2 28.5L13.6 11.5H17.4L13.0 28.5H9.2Z' fill='%23ffffff'/%3E%3Cpath d='M16.8 28.5L21.2 11.5H25.0L20.6 28.5H16.8Z' fill='%23e9d5ff'/%3E%3Crect x='26.2' y='11.5' width='3.8' height='17' rx='0.6' fill='%23f472b6'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --primary: #6366f1;
+    --primary-dark: #4f46e5;
+    --primary-light: #eef2ff;
+    --accent: #0ea5e9;
+    --accent-dark: #0284c7;
+    --success: #10b981;
+    --success-bg: #ecfdf5;
+    --success-text: #065f46;
+    --warning: #f59e0b;
+    --warning-bg: #fffbeb;
+    --warning-text: #92400e;
+    --danger: #ef4444;
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --border: #e2e8f0;
+    --dark-code: #0f172a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(135deg, #312e81 0%, #4f46e5 100%);
+    color: white;
+    padding: 1.35rem 1.5rem;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
+  }
+  .container {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 0 1rem;
+  }
+  header h1 {
+    margin: 0 0 0.3rem 0;
+    font-size: 1.48rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+  header p {
+    margin: 0;
+    color: #e0e7ff;
+    font-size: 0.9rem;
+  }
+  .project-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    background: #1e1b4b;
+    color: #e0e7ff;
+    padding: 0.55rem 1.5rem;
+    font-size: 0.84rem;
+  }
+  .project-toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+  }
+  .save-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: rgba(16, 185, 129, 0.2);
+    color: #6ee7b7;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+  .toolbar-btn {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: #ffffff;
+    padding: 0.3rem 0.7rem;
+    border-radius: 5px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .toolbar-btn:hover { background: rgba(255,255,255,0.22); }
+
+  /* STEPPER NAV */
+  .tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin: 1.1rem 0 1rem 0;
+    border-bottom: 2px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: none;
+    border: none;
+    padding: 0.7rem 1.1rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { color: var(--primary-dark); }
+  .tab-btn.active {
+    color: var(--primary-dark);
+    border-bottom-color: var(--primary-dark);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* STEP INDICATOR INSIDE TAB 1 */
+  .step-progress {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.6rem;
+    margin-bottom: 1.15rem;
+  }
+  @media (max-width: 780px) {
+    .step-progress { grid-template-columns: repeat(2, 1fr); }
+  }
+  .step-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.6rem 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .step-pill:hover { border-color: var(--primary); color: var(--primary-dark); }
+  .step-pill.active {
+    background: var(--primary-light);
+    border-color: var(--primary-dark);
+    color: #1e1b4b;
+  }
+  .step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    color: #475569;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .step-pill.active .step-num {
+    background: var(--primary-dark);
+    color: #ffffff;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.35rem;
+    margin-bottom: 1.2rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .card h2 {
+    margin-top: 0;
+    font-size: 1.15rem;
+    color: #1e1b4b;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+    font-size: 0.88rem;
+  }
+  textarea, input[type="text"], input[type="number"], input[type="url"], select {
+    width: 100%;
+    padding: 0.6rem 0.78rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    transition: border-color 0.2s;
+  }
+  textarea:focus, input:focus, select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+  }
+  .btn-group {
+    display: flex;
+    gap: 0.6rem;
+    margin-top: 0.9rem;
+    flex-wrap: wrap;
+  }
+  button.btn {
+    padding: 0.58rem 1.05rem;
+    border-radius: 7px;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.15s;
+  }
+  .btn-sm {
+    padding: 0.35rem 0.68rem !important;
+    font-size: 0.78rem !important;
+    border-radius: 5px !important;
+  }
+  .btn-primary { background-color: var(--primary-dark); color: white; }
+  .btn-primary:hover { background-color: #4338ca; }
+  .btn-ai {
+    background: linear-gradient(135deg, #0284c7 0%, #4f46e5 100%);
+    color: white;
+    box-shadow: 0 2px 6px rgba(79, 70, 229, 0.22);
+  }
+  .btn-ai:hover { opacity: 0.92; }
+  .btn-secondary { background-color: white; border-color: #cbd5e1; color: var(--text); }
+  .btn-secondary:hover { background-color: #f1f5f9; }
+  .btn-ghost { background-color: var(--primary-light); color: var(--primary-dark); }
+  .btn-ghost:hover { background-color: #e0e7ff; }
+  .btn-danger-sm {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+    padding: 0.25rem 0.55rem;
+    border-radius: 5px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-danger-sm:hover { background: #fecaca; }
+
+  /* GUIDANCE */
+  .input-guidance-box {
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-left: 4px solid #0284c7;
+    border-radius: 8px;
+    padding: 0.85rem 1.05rem;
+    margin-bottom: 0.85rem;
+    font-size: 0.86rem;
+    color: #0c4a6e;
+  }
+  .guidance-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.5rem;
+    margin-top: 0.45rem;
+  }
+  .guidance-item {
+    background: #ffffff;
+    border: 1px solid #e0f2fe;
+    border-radius: 6px;
+    padding: 0.45rem 0.65rem;
+    font-size: 0.81rem;
+  }
+  .guidance-item span.g-badge { display: inline-block; font-weight: 700; color: #0284c7; }
+
+  /* ATTACHMENTS */
+  .attachments-box {
+    margin-top: 1rem;
+    padding: 0.95rem;
+    background: #f8fafc;
+    border: 1px dashed #94a3b8;
+    border-radius: 8px;
+  }
+  .attachments-controls {
+    display: grid;
+    grid-template-columns: 230px 1fr auto;
+    gap: 0.55rem;
+    align-items: center;
+    margin-top: 0.5rem;
+  }
+  @media (max-width: 720px) { .attachments-controls { grid-template-columns: 1fr; } }
+  .attachment-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 0.65rem;
+    margin-top: 0.75rem;
+  }
+  .attachment-item {
+    background: white;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 0.6rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .attachment-type-tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    background: #e0e7ff;
+    color: #3730a3;
+    padding: 0.12rem 0.45rem;
+    border-radius: 4px;
+  }
+  .attachment-preview-img {
+    max-height: 85px;
+    width: 100%;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 1px solid #e2e8f0;
+  }
+  .attachment-preview-text {
+    font-size: 0.74rem;
+    color: #475569;
+    background: #f1f5f9;
+    padding: 0.35rem;
+    border-radius: 4px;
+    max-height: 60px;
+    overflow: hidden;
+    font-family: monospace;
+  }
+
+  /* PROPOSALS GRID */
+  .scenarios-bar-card {
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+    border-radius: 10px;
+    padding: 1.1rem 1.35rem;
+    margin-bottom: 1.2rem;
+  }
+  .proposals-overview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 0.8rem;
+    margin: 0.75rem 0;
+  }
+  .proposal-card {
+    background: #ffffff;
+    border: 2px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 0.85rem 0.95rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .proposal-card:hover { border-color: var(--primary); transform: translateY(-1px); }
+  .proposal-card.active {
+    border-color: var(--primary-dark);
+    background: linear-gradient(to bottom right, #ffffff, #eef2ff);
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.15);
+  }
+  .proposal-num-badge {
+    background: var(--primary-dark);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.74rem;
+    padding: 0.18rem 0.55rem;
+    border-radius: 4px;
+  }
+  .proposal-source-tag {
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
+    background: #e0f2fe;
+    color: #0369a1;
+  }
+  .proposal-source-tag.from-doc { background: #fef3c7; color: #92400e; }
+
+  /* CREDITS ESTIMATOR BANNER */
+  .credits-estimator-box {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    border-left: 4px solid #10b981;
+    border-radius: 8px;
+    padding: 0.85rem 1.05rem;
+    margin-top: 0.9rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.7rem;
+    align-items: center;
+  }
+  .credits-kpi-label { font-size: 0.76rem; color: #065f46; font-weight: 600; }
+  .credits-kpi-value { font-size: 1.15rem; font-weight: 800; color: #047857; }
+  .credits-alert {
+    grid-column: 1 / -1;
+    font-size: 0.8rem;
+    color: #92400e;
+    background: #fef3c7;
+    padding: 0.35rem 0.65rem;
+    border-radius: 5px;
+    display: none;
+  }
+
+  /* VISUAL MAKE SVG CANVAS */
+  .visual-canvas-wrap {
+    background-color: #f8f9fa;
+    background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+    background-size: 18px 18px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 1.15rem 0.65rem;
+    overflow-x: auto;
+    text-align: center;
+  }
+  .visual-canvas-wrap svg { max-width: none; height: auto; display: inline-block; }
+
+  /* NODE EDITOR CARDS */
+  .add-node-bar {
+    background: #f1f5f9;
+    border: 1px dashed #94a3b8;
+    border-radius: 8px;
+    padding: 0.8rem;
+    margin-bottom: 0.9rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 0.55rem;
+    align-items: end;
+  }
+  @media (max-width: 740px) { .add-node-bar { grid-template-columns: 1fr; } }
+  .flow-container { display: flex; flex-direction: column; gap: 0.65rem; }
+  .node-card {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    background: white;
+    overflow: hidden;
+  }
+  .node-top {
+    background: #f1f5f9;
+    padding: 0.55rem 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #e2e8f0;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .node-title-group { display: flex; flex-direction: column; gap: 0.18rem; }
+  .node-title { font-weight: 700; color: #1e1b4b; font-size: 0.94rem; }
+  .node-en-module {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.78rem;
+    background: #e0e7ff;
+    color: #312e81;
+    padding: 0.14rem 0.5rem;
+    border-radius: 4px;
+    width: fit-content;
+    font-weight: 600;
+  }
+  .node-controls { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
+  .node-badge {
+    background: var(--primary-dark);
+    color: white;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+  .node-body { padding: 0.85rem 0.95rem; }
+  .node-questions {
+    background: #fffbeb;
+    border: 1px dashed #f59e0b;
+    border-radius: 6px;
+    padding: 0.7rem 0.85rem;
+    margin-top: 0.6rem;
+    font-size: 0.86rem;
+  }
+  .node-questions strong { color: #92400e; display: block; margin-bottom: 0.25rem; }
+  .node-questions ul { margin: 0 0 0.55rem 0; padding-left: 1.15rem; color: #78350f; }
+  .node-answer-input {
+    width: 100%;
+    padding: 0.48rem 0.62rem;
+    border: 1px solid #fcd34d;
+    border-radius: 5px;
+    background: #ffffff;
+    font-size: 0.85rem;
+  }
+
+  /* MAPPING TABLE */
+  .mapping-box {
+    margin-top: 0.65rem;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 0.65rem 0.8rem;
+  }
+  .mapping-table { width: 100%; border-collapse: collapse; margin-top: 0.4rem; font-size: 0.8rem; }
+  .mapping-table th { text-align: left; color: #475569; font-weight: 600; padding: 0.25rem 0.35rem; border-bottom: 1px solid #cbd5e1; }
+  .mapping-table td { padding: 0.25rem 0.25rem; }
+  .mapping-table input { padding: 0.3rem 0.45rem; font-size: 0.8rem; }
+
+  .arrow-connector { text-align: center; color: var(--primary-dark); font-weight: bold; font-size: 0.82rem; }
+  .filter-pill {
+    display: inline-block;
+    background: #e0e7ff;
+    color: #3730a3;
+    border: 1px solid #a5b4fc;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+  }
+
+  .alert { padding: 0.9rem 1.1rem; border-radius: 8px; margin-top: 1rem; border-left: 4px solid; }
+  .alert-warning { background-color: var(--warning-bg); border-color: var(--warning); color: var(--warning-text); }
+  .alert-success { background-color: var(--success-bg); border-color: var(--success); color: var(--success-text); }
+  .alert h3 { margin: 0 0 0.4rem 0; font-size: 0.98rem; }
+  .alert ul { margin: 0.35rem 0 0 0; padding-left: 1.2rem; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.85rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.8rem; }
+  .field-box { background: #f8fafc; padding: 0.75rem; border-radius: 7px; border: 1px solid var(--border); }
+
+  .view-toggle { display: flex; gap: 0.4rem; margin-bottom: 0.7rem; flex-wrap: wrap; }
+  .view-pill {
+    padding: 0.35rem 0.8rem;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .view-pill.active { background: #e0e7ff; color: #312e81; border-color: #a5b4fc; }
+  pre.export-box {
+    background: var(--dark-code);
+    color: #f8fafc;
+    padding: 1rem;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 0.83rem;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    margin: 0;
+  }
+  .badge-pill {
+    font-size: 0.74rem;
+    padding: 0.18rem 0.58rem;
+    border-radius: 999px;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-weight: 600;
+  }
+  .doc-tag {
+    font-size: 0.76rem;
+    color: #4338ca;
+    background: #eef2ff;
+    padding: 0.12rem 0.45rem;
+    border-radius: 4px;
+    font-family: monospace;
+  }
+
+  /* TAB 3 Q&A */
+  .doc-url-bar {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 0.55rem;
+    align-items: center;
+    background: #eef2ff;
+    padding: 0.8rem;
+    border-radius: 8px;
+    border: 1px solid #c7d2fe;
+    margin-bottom: 0.9rem;
+  }
+  @media (max-width: 720px) { .doc-url-bar { grid-template-columns: 1fr; } }
+  .qa-answer-box {
+    margin-top: 0.9rem;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid var(--primary-dark);
+    border-radius: 8px;
+    padding: 0.95rem 1.15rem;
+    display: none;
+  }
+  .qa-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+  .qa-chip {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+    padding: 0.28rem 0.62rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+  .qa-chip:hover { background: #e0e7ff; border-color: #a5b4fc; color: #312e81; }
+
+  .toast {
+    position: fixed;
+    bottom: 1.25rem;
+    right: 1.25rem;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 0.72rem 1.1rem;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+    z-index: 9999;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <h1><svg width="32" height="32" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Make" style="flex-shrink:0;">
+      <rect width="40" height="40" rx="9" fill="#ffffff"/>
+      <path d="M9.2 28.5L13.6 11.5H17.4L13.0 28.5H9.2Z" fill="#6D00CC"/>
+      <path d="M16.8 28.5L21.2 11.5H25.0L20.6 28.5H16.8Z" fill="#9B00E8"/>
+      <rect x="26.2" y="11.5" width="3.8" height="17" rx="0.6" fill="#FF00B8"/>
+    </svg><span>Make Architect V10 — Guide Pas à Pas &amp; Conception d'Automatisations</span></h1>
+    <p>Du besoin brut jusqu'au Blueprint JSON importable dans Make : sauvegarde locale auto, éditeur de nœuds interactif, mapping de champs et estimateur de crédits.</p>
+  </div>
+</header>
+
+<!-- PERSISTENCE & PROJECT TOOLBAR -->
+<div class="project-toolbar">
+  <div class="project-toolbar-group">
+    <span class="save-status" id="saveStatus">💾 Sauvegarde auto active</span>
+    <span id="lastSavedTime" style="opacity:0.85;">Aucune modification</span>
+  </div>
+  <div class="project-toolbar-group">
+    <button type="button" class="toolbar-btn" onclick="exportProjectJson()">⬇ Exporter le projet (.json)</button>
+    <button type="button" class="toolbar-btn" onclick="document.getElementById('importProjectInput').click()">⬆ Importer un projet (.json)</button>
+    <input type="file" id="importProjectInput" accept=".json" style="display:none;" onchange="importProjectJson(event)">
+    <button type="button" class="toolbar-btn" style="border-color:#fca5a5; color:#fecaca;" onclick="resetAllStorage()">Réinitialiser tout</button>
+  </div>
+</div>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tab-analyzer', this)">1. Parcours Pas à Pas (Scénarios &amp; Blueprint)</button>
+    <button class="tab-btn" onclick="switchTab('tab-naming', this)">2. Nomenclature &amp; Bonnes Pratiques Make</button>
+    <button class="tab-btn" onclick="switchTab('tab-checklist', this)">3. Référentiel Officiel Make &amp; Questions Libres</button>
+  </div>
+
+  <!-- TAB 1: STEP-BY-STEP PRACTICAL WORKFLOW -->
+  <div id="tab-analyzer" class="tab-panel active">
+    <!-- 4-STEP VISUAL PROGRESS BAR -->
+    <div class="step-progress">
+      <a class="step-pill active" href="#step1Card" onclick="setActiveStep(this)"><span class="step-num">1</span> Besoin &amp; Pièces jointes</a>
+      <a class="step-pill" href="#multiScenarioBar" onclick="setActiveStep(this)"><span class="step-num">2</span> Choix &amp; Paramètres / Crédits</a>
+      <a class="step-pill" href="#schemaCard" onclick="setActiveStep(this)"><span class="step-num">3</span> Édition des nœuds &amp; Mapping</a>
+      <a class="step-pill" href="#exportCard" onclick="setActiveStep(this)"><span class="step-num">4</span> Exports &amp; Blueprint JSON</a>
+    </div>
+
+    <!-- STEP 1: INPUT & ATTACHMENTS -->
+    <div id="step1Card" class="card">
+      <h2>
+        <span>Étape 1 — Décrire le besoin &amp; joindre les documents de référence</span>
+        <span class="badge-pill">Auto-détection multi-scénarios</span>
+      </h2>
+
+      <div class="input-guidance-box">
+        <strong>🎯 Ce qu'il faut préciser pour obtenir un découpage fidèle (dans l'énoncé ou la Note de cadrage jointe) :</strong>
+        <div class="guidance-grid">
+          <div class="guidance-item"><span class="g-badge">1. Déclencheurs</span><br>Formulaire soumis, webhook reçu, ligne ajoutée ou planification (ex. <em>tous les lundis à 8h</em>).</div>
+          <div class="guidance-item"><span class="g-badge">2. Outils &amp; Tables</span><br>Applications exactes (Tally, Airtable, Notion, Slack, Gmail…) et <strong>noms exacts des tables</strong>.</div>
+          <div class="guidance-item"><span class="g-badge">3. Règles &amp; Clé unique</span><br>Filtres (ex. <em>Statut = Validé</em>), clé de dédoublonnage (Email, ID) et action créer/mettre à jour.</div>
+          <div class="guidance-item"><span class="g-badge">4. Sortie finale</span><br>Notification Slack/e-mail, PDF, archivage… Séparez chaque flux indépendant par un numéro.</div>
+        </div>
+      </div>
+
+      <label for="scenarioInput">Énoncé des automatisations souhaitées :</label>
+      <textarea id="scenarioInput" rows="5" oninput="autoSaveProject()" placeholder="1. Quand un formulaire Tally est soumis, vérifier si le client existe dans Airtable (table Contacts) via son e-mail : le mettre à jour s'il existe, sinon le créer et créer ses lignes dans la table Commandes.&#10;2. Tous les lundis à 8h, rechercher dans Airtable (table Factures) les factures en attente et envoyer un récapitulatif sur Slack."></textarea>
+
+      <div class="attachments-box">
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+          <strong style="font-size:0.9rem; color:#1e1b4b;">📎 Pièces jointes de référence (<span id="attCount">0</span>/5)</strong>
+          <span style="font-size:0.78rem; color:var(--text-muted);">Les fichiers texte (.md, .txt, .json, .csv, .bpmn) sont lus automatiquement.</span>
+        </div>
+        <div class="attachments-controls">
+          <select id="attachmentType">
+            <option value="Note de cadrage (Périmètre & Besoins)">Note de cadrage (Périmètre &amp; Besoins)</option>
+            <option value="Schéma ERD (Modèle de données)">Schéma ERD (Modèle de données)</option>
+            <option value="BPMN To-Be (Processus cible)">BPMN To-Be (Processus cible)</option>
+            <option value="Architecture Globale">Architecture Globale</option>
+            <option value="User Stories / Règles métier">User Stories / Règles métier</option>
+            <option value="Exemple Payload JSON / Tableur">Exemple Payload JSON / Tableur</option>
+          </select>
+          <input type="file" id="attachmentFileInput" accept=".png,.jpg,.jpeg,.webp,.svg,.pdf,.md,.txt,.json,.csv,.xml,.bpmn">
+          <button type="button" class="btn btn-ghost" onclick="addAttachment()">+ Joindre</button>
+        </div>
+        <div id="attachmentList" class="attachment-list"></div>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="analyzeScenario()">⚡ Analyser &amp; Générer le pas à pas</button>
+        <button class="btn btn-ghost" onclick="loadExample('multi')">Exemple multi-scénarios (3 flux)</button>
+        <button class="btn btn-ghost" onclick="loadExample('single')">Exemple unique détaillé</button>
+        <button class="btn btn-secondary" onclick="loadExample('vague')">Exemple trop vague</button>
+      </div>
+
+      <div id="auditSection" style="display:none;"></div>
+    </div>
+
+    <!-- STEP 2: MULTI-SCENARIO CARDS & PARAMETERS / CREDITS -->
+    <div id="multiScenarioBar" class="scenarios-bar-card" style="display:none;">
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.6rem; align-items:center;">
+        <div>
+          <h2 style="margin:0; font-size:1.08rem; color:#1e1b4b;">Étape 2 — Propositions d'automatisations : <span id="scenarioTotalCount">1</span></h2>
+          <p style="margin:0.15rem 0 0 0; font-size:0.82rem; color:#3730a3;">Sélectionnez une carte pour ajuster ses paramètres, son schéma, ses nœuds et son mapping.</p>
+        </div>
+        <div style="display:flex; gap:0.5rem;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="addManualScenario()">+ Ajouter un scénario</button>
+          <button type="button" id="btnRemoveScenario" class="btn-danger-sm" style="display:none;" onclick="removeActiveScenario()">Supprimer</button>
+        </div>
+      </div>
+      <div id="scenarioPillsRow" class="proposals-overview-grid"></div>
+
+      <div class="grid-2" style="margin-top:0.7rem; border-top:1px dashed #a5b4fc; padding-top:0.7rem;">
+        <div>
+          <label for="projectName">Dossier / Nom du projet global</label>
+          <input type="text" id="projectName" placeholder="Ex : Client_Alpha - Système_CRM" oninput="autoSaveProject(); updateExport();">
+        </div>
+        <div>
+          <label for="interScenarioRelation">Relation entre les scénarios</label>
+          <select id="interScenarioRelation" onchange="autoSaveProject(); updateExport();">
+            <option value="100% indépendants (Déclencheurs autonomes)">100% indépendants (Déclencheurs autonomes)</option>
+            <option value="Chaînés via base de données (Statut déclencheur)">Chaînés via base de données (Statut déclencheur)</option>
+            <option value="Chaînés par webhook interne (HTTP Make a request)">Chaînés par webhook interne (HTTP Make a request)</option>
+            <option value="Mixte (Indépendants + chaînés)">Mixte (Indépendants + chaînés)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div id="generalQuestionsCard" class="card" style="display:none;">
+      <h2>
+        <span>Paramètres &amp; Estimation de crédits — <span id="activeScenBadge">Scénario 01</span></span>
+        <span class="badge-pill">Calcul en temps réel</span>
+      </h2>
+      <div class="grid-3">
+        <div class="field-box">
+          <label for="scenarioCode">N° d'ordre</label>
+          <input type="text" id="scenarioCode" value="01" oninput="saveActiveScenarioMeta()">
+        </div>
+        <div class="field-box" style="grid-column: span 2;">
+          <label for="scenarioCustomTitle">Titre descriptif dans Make</label>
+          <input type="text" id="scenarioCustomTitle" oninput="saveActiveScenarioMeta()">
+        </div>
+        <div class="field-box">
+          <label for="uniqueKey">Clé d'unicité (Dédoublonnage)</label>
+          <input type="text" id="uniqueKey" placeholder="Ex : Email, ID_Externe" oninput="saveActiveScenarioMeta()">
+        </div>
+        <div class="field-box">
+          <label for="schedulingMode">Mode de déclenchement</label>
+          <select id="schedulingMode" onchange="saveActiveScenarioMeta()">
+            <option value="Instant (Webhook / ACID) — Nouvelles données">Instant (Webhook / ACID)</option>
+            <option value="Polling (Scheduled) — 15 min">Polling (toutes les 15 min)</option>
+            <option value="Polling (Scheduled) — 1 min">Polling (toutes les 1 min)</option>
+            <option value="Scheduled (Cron quotidien / hebdo)">Planifié (1x par jour / semaine)</option>
+          </select>
+        </div>
+        <div class="field-box">
+          <label for="errorPolicy">Error Handler par défaut</label>
+          <select id="errorPolicy" onchange="saveActiveScenarioMeta()">
+            <option value="Break (Incomplete Executions + Retry auto)">Break (Retry auto)</option>
+            <option value="Resume (Valeur de repli & continue)">Resume (Repli & continue)</option>
+            <option value="Ignore (Ignore le bundle & continue)">Ignore</option>
+            <option value="Rollback (Annule transactions ACID)">Rollback</option>
+            <option value="Commit (Valide & stoppe)">Commit</option>
+          </select>
+        </div>
+        <div class="field-box">
+          <label for="runsPerDay">Exécutions estimées / jour</label>
+          <input type="number" id="runsPerDay" min="1" value="25" oninput="saveActiveScenarioMeta()">
+        </div>
+        <div class="field-box">
+          <label for="makePlan">Forfait Make cible</label>
+          <select id="makePlan" onchange="saveActiveScenarioMeta()">
+            <option value="Core (10 000 ops/mois - min 1 min)">Core (10 000 ops/mois)</option>
+            <option value="Free (1 000 ops/mois - min 15 min)">Free (1 000 ops/mois)</option>
+            <option value="Pro (Custom + Logs full-text)">Pro</option>
+            <option value="Teams / Enterprise">Teams / Enterprise</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="credits-estimator-box">
+        <div>
+          <div class="credits-kpi-label">Modules actifs dans ce flux</div>
+          <div class="credits-kpi-value" id="kpiModulesCount">0</div>
+        </div>
+        <div>
+          <div class="credits-kpi-label">Opérations / mois (scénario actif)</div>
+          <div class="credits-kpi-value" id="kpiMonthlyOps">0</div>
+        </div>
+        <div>
+          <div class="credits-kpi-label">Total projet (tous scénarios)</div>
+          <div class="credits-kpi-value" id="kpiTotalProjectOps">0</div>
+        </div>
+        <div class="credits-alert" id="creditsWarning"></div>
+      </div>
+    </div>
+
+    <!-- STEP 3: VISUAL DIAGRAM & INTERACTIVE NODE EDITOR -->
+    <div id="visualSchemaCard" class="card" style="display:none;">
+      <h2>
+        <span>⚡ Schéma visuel Make — <span id="visualDiagramTitle">Scénario 01</span></span>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="downloadDiagramSvg()">⬇ Export SVG</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="downloadDiagramPng()">⬇ Export PNG</button>
+        </div>
+      </h2>
+      <div id="visualCanvasWrap" class="visual-canvas-wrap"></div>
+    </div>
+
+    <div id="schemaCard" class="card" style="display:none;">
+      <h2>
+        <span>Étape 3 — Éditeur de nœuds interactif, Questions &amp; Mapping Source → Cible</span>
+        <span class="badge-pill" id="scenarioTitlePreview">01 - Flux</span>
+      </h2>
+      <p style="color:var(--text-muted); font-size:0.86rem; margin-top:0;">Ajustez votre chaîne en direct : ajoutez des modules Make, réordonnez-les avec <strong>↑ / ↓</strong>, répondez aux questions de cadrage et renseignez le mapping des champs.</p>
+
+      <div class="add-node-bar">
+        <div>
+          <label for="newNodeModuleSelect">Module Make à ajouter (EN)</label>
+          <select id="newNodeModuleSelect">
+            <option value="Tools > Set multiple variables">Tools &gt; Set multiple variables</option>
+            <option value="Tools > Sleep">Tools &gt; Sleep (Anti-Rate Limit 429)</option>
+            <option value="HTTP > Make a request">HTTP &gt; Make a request (API externe)</option>
+            <option value="JSON > Parse JSON">JSON &gt; Parse JSON</option>
+            <option value="Data store > Add/replace a record">Data store &gt; Add/replace a record</option>
+            <option value="Data store > Get a record">Data store &gt; Get a record</option>
+            <option value="Flow Control > Iterator">Flow Control &gt; Iterator</option>
+            <option value="Tools > Text aggregator">Tools &gt; Text aggregator</option>
+            <option value="Tools > Array aggregator">Tools &gt; Array aggregator</option>
+            <option value="Airtable > Search Records">Airtable &gt; Search Records</option>
+            <option value="Airtable > Create a Record">Airtable &gt; Create a Record</option>
+            <option value="Airtable > Update a Record">Airtable &gt; Update a Record</option>
+            <option value="Google Docs > Create a Document from a Template">Google Docs &gt; Create a Document from a Template</option>
+            <option value="Google Drive > Download a File">Google Drive &gt; Download a File</option>
+            <option value="Google Drive > Upload a File">Google Drive &gt; Upload a File</option>
+            <option value="Gmail > Send an Email">Gmail &gt; Send an Email</option>
+            <option value="Slack > Send a Message">Slack &gt; Send a Message</option>
+          </select>
+        </div>
+        <div>
+          <label for="newNodeCustomTitle">Nom personnalisé (Action - Table)</label>
+          <input type="text" id="newNodeCustomTitle" placeholder="Ex : Sleep - Pause 2s avant API Airtable">
+        </div>
+        <button type="button" class="btn btn-primary" onclick="addNodeToActiveScenario()">+ Ajouter ce nœud</button>
+      </div>
+
+      <div id="flowContainer" class="flow-container"></div>
+    </div>
+
+    <!-- STEP 4: EXPORTS & BLUEPRINT JSON -->
+    <div id="exportCard" class="card" style="display:none;">
+      <h2>
+        <span>Étape 4 — Livrables finaux &amp; Squelette Blueprint Make (.json)</span>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button class="btn btn-secondary btn-sm" onclick="copySpecOnly()">Copier Cahier des charges</button>
+          <button class="btn btn-ai btn-sm" onclick="copyAiPrompt()">🤖 Copier Prompt IA complet</button>
+          <button class="btn btn-primary btn-sm" onclick="downloadBlueprintJson()">⬇ Blueprint Make (.json)</button>
+        </div>
+      </h2>
+      <p style="color:var(--text-muted); font-size:0.84rem; margin:0 0 0.7rem 0;">
+        Importez le fichier <code>.json</code> directement dans Make (<em>More &gt; Import Blueprint</em>) pour récupérer la structure des nœuds nommés et alignés, puis utilisez le Prompt IA pour finaliser les formules et mappings.
+      </p>
+      <div class="view-toggle">
+        <button id="btnViewSpec" class="view-pill active" onclick="switchExportView('spec')">Aperçu : Cahier des charges</button>
+        <button id="btnViewPrompt" class="view-pill" onclick="switchExportView('prompt')">Aperçu : Prompt IA</button>
+        <button id="btnViewBlueprint" class="view-pill" onclick="switchExportView('blueprint')">Aperçu : Blueprint JSON (Scénario actif)</button>
+      </div>
+      <pre id="exportOutput" class="export-box"></pre>
+    </div>
+  </div>
+
+  <!-- TAB 2: NAMING HELPER -->
+  <div id="tab-naming" class="tab-panel">
+    <div class="card">
+      <h2>Générateur de nomenclature Make</h2>
+      <div class="grid-2">
+        <div class="field-box"><label>Dossier / Projet</label><input type="text" id="nmFolder" value="Client_Alpha - CRM" oninput="generateNaming()"></div>
+        <div class="field-box"><label>Numéro d'ordre</label><input type="text" id="nmOrder" value="01" oninput="generateNaming()"></div>
+        <div class="field-box"><label>Outil Source</label><input type="text" id="nmSource" value="Tally" oninput="generateNaming()"></div>
+        <div class="field-box"><label>Outil Cible</label><input type="text" id="nmTarget" value="Airtable" oninput="generateNaming()"></div>
+        <div class="field-box"><label>Table concernée</label><input type="text" id="nmTable" value="Contacts" oninput="generateNaming()"></div>
+        <div class="field-box"><label>Critère / Filtre</label><input type="text" id="nmCrit" value="via Email" oninput="generateNaming()"></div>
+      </div>
+      <div style="margin-top:1rem;"><pre id="namingOutput" class="export-box"></pre></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: DOC URL & FREE Q&A -->
+  <div id="tab-checklist" class="tab-panel">
+    <div class="card">
+      <h2>Assistant Questions Libres — Documentation Officielle Make</h2>
+      <label for="makeDocUrlInput">🔗 URL de référence de la documentation Make :</label>
+      <div class="doc-url-bar">
+        <input type="url" id="makeDocUrlInput" value="https://help.make.com/">
+        <button type="button" class="btn btn-primary" onclick="saveDocUrl()">Enregistrer</button>
+        <button type="button" class="btn btn-secondary" onclick="openDocUrl()">Ouvrir ↗</button>
+      </div>
+      <label for="makeQuestionInput">💬 Posez votre question technique sur Make :</label>
+      <textarea id="makeQuestionInput" rows="2" placeholder="Ex : Différence entre Break, Resume et Ignore ? Comment éviter l'erreur 429 ?"></textarea>
+      <div class="qa-chips">
+        <span class="qa-chip" onclick="askPresetQuestion('Instant Webhook vs Polling')">Instant Webhook vs Polling</span>
+        <span class="qa-chip" onclick="askPresetQuestion('Iterator et Aggregator')">Iterator &amp; Aggregator</span>
+        <span class="qa-chip" onclick="askPresetQuestion('Break Resume Ignore Rollback Commit')">Error Handlers</span>
+        <span class="qa-chip" onclick="askPresetQuestion('parseDate formatDate date')">Formules Dates</span>
+        <span class="qa-chip" onclick="askPresetQuestion('Erreur 429 rate limit sleep')">Erreur 429 &amp; Sleep</span>
+        <span class="qa-chip" onclick="askPresetQuestion('Data Store et Sequential Processing')">Data Store &amp; Sequential</span>
+        <span class="qa-chip" onclick="askPresetQuestion('Calcul crédits et opérations')">Crédits &amp; Opérations</span>
+        <span class="qa-chip" onclick="askPresetQuestion('Fonctions map get ifempty')">map() / get() / ifempty()</span>
+      </div>
+      <div class="btn-group">
+        <button type="button" class="btn btn-primary" onclick="answerMakeQuestion()">Obtenir la réponse</button>
+        <button type="button" class="btn btn-ai" onclick="copyDocSearchPrompt()">🤖 Copier prompt IA sur cette doc</button>
+      </div>
+      <div id="qaAnswerBox" class="qa-answer-box"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  const STORAGE_KEY = 'make_architect_v10_project';
+  const DEFAULT_MAKE_DOC_URL = 'https://help.make.com/';
+
+  let attachedFiles = [];
+  let scenariosList = [];
+  let activeScenarioIdx = 0;
+  let currentMissingItems = [];
+  let currentExportMode = 'spec';
+
+  const toolCatalog = [
+    { key: 'tally', label: 'Tally', triggerEn: 'Tally > Watch New Responses', moduleSlug: 'tally:watchNewResponses', isPolling: false },
+    { key: 'typeform', label: 'Typeform', triggerEn: 'Typeform > Watch Responses', moduleSlug: 'typeform:watchResponses', isPolling: false },
+    { key: 'webhook', label: 'Webhooks', triggerEn: 'Webhooks > Custom webhook', moduleSlug: 'gateway:CustomWebHook', isPolling: false },
+    { key: 'airtable', label: 'Airtable', triggerEn: 'Airtable > Watch Records', searchEn: 'Airtable > Search Records', createEn: 'Airtable > Create a Record', updateEn: 'Airtable > Update a Record', isPolling: true },
+    { key: 'google sheet', label: 'Google Sheets', triggerEn: 'Google Sheets > Watch New Rows', searchEn: 'Google Sheets > Search Rows', createEn: 'Google Sheets > Add a Row', updateEn: 'Google Sheets > Update a Row', isPolling: true },
+    { key: 'sheets', label: 'Google Sheets', triggerEn: 'Google Sheets > Watch New Rows', searchEn: 'Google Sheets > Search Rows', createEn: 'Google Sheets > Add a Row', updateEn: 'Google Sheets > Update a Row', isPolling: true },
+    { key: 'notion', label: 'Notion', triggerEn: 'Notion > Watch Database Items', searchEn: 'Notion > Search Objects', createEn: 'Notion > Create a Database Item', updateEn: 'Notion > Update a Database Item', isPolling: true },
+    { key: 'slack', label: 'Slack', triggerEn: 'Slack > Watch Public Channel Messages', searchEn: 'Slack > Search Messages', createEn: 'Slack > Send a Message', updateEn: 'Slack > Update a Message', isPolling: false },
+    { key: 'gmail', label: 'Gmail', triggerEn: 'Gmail > Watch Emails', searchEn: 'Gmail > Search Emails', createEn: 'Gmail > Send an Email', isPolling: true },
+    { key: 'mail', label: 'Email', triggerEn: 'Email > Watch Emails', createEn: 'Email > Send an Email', isPolling: true },
+    { key: 'stripe', label: 'Stripe', triggerEn: 'Stripe > Watch Events', searchEn: 'Stripe > Search Customers', createEn: 'Stripe > Create a Customer', isPolling: false },
+    { key: 'drive', label: 'Google Drive', triggerEn: 'Google Drive > Watch Files in a Folder', searchEn: 'Google Drive > Search for Files/Folders', createEn: 'Google Drive > Upload a File', isPolling: true },
+    { key: 'doc', label: 'Google Docs', createEn: 'Google Docs > Create a Document from a Template', isPolling: false }
+  ];
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3000);
+  }
+
+  function escapeHtml(s) {
+    return (s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+  function escapeXml(s) {
+    return (s || "").replace(/[<>&'"]/g, c => ({ '<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;' }[c]));
+  }
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function setActiveStep(el) {
+    document.querySelectorAll('.step-pill').forEach(p => p.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  // ==========================================
+  // LOCAL STORAGE PERSISTENCE + EXPORT/IMPORT JSON
+  // ==========================================
+  function autoSaveProject() {
+    try {
+      const payload = {
+        version: 10,
+        savedAt: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+        scenarioInput: document.getElementById('scenarioInput').value,
+        projectName: document.getElementById('projectName') ? document.getElementById('projectName').value : "",
+        interScenarioRelation: document.getElementById('interScenarioRelation') ? document.getElementById('interScenarioRelation').value : "",
+        scenariosList: scenariosList,
+        activeScenarioIdx: activeScenarioIdx,
+        currentMissingItems: currentMissingItems,
+        attachedFiles: attachedFiles.map(f => ({ ...f, dataUrl: f.isImage ? null : f.dataUrl })) // Keep storage light
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      document.getElementById('lastSavedTime').textContent = `Sauvegardé à ${payload.savedAt}`;
+    } catch (e) {
+      document.getElementById('lastSavedTime').textContent = "Quota local plein (utilisez Export JSON)";
+    }
+  }
+
+  function restoreProjectOnLoad() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (data.scenarioInput) document.getElementById('scenarioInput').value = data.scenarioInput;
+      if (data.projectName) document.getElementById('projectName').value = data.projectName;
+      if (data.interScenarioRelation) document.getElementById('interScenarioRelation').value = data.interScenarioRelation;
+      if (Array.isArray(data.attachedFiles)) {
+        attachedFiles = data.attachedFiles;
+        renderAttachments();
+      }
+      if (Array.isArray(data.scenariosList) && data.scenariosList.length > 0) {
+        scenariosList = data.scenariosList;
+        activeScenarioIdx = Math.min(data.activeScenarioIdx || 0, scenariosList.length - 1);
+        currentMissingItems = data.currentMissingItems || [];
+        showWorkspaceCards();
+        renderAuditSection();
+        renderScenarioPills();
+        loadActiveScenarioUI();
+      }
+      if (data.savedAt) {
+        document.getElementById('lastSavedTime').textContent = `Restauré (${data.savedAt})`;
+      }
+    } catch (e) {}
+  }
+
+  function exportProjectJson() {
+    const data = {
+      version: 10,
+      exportedAt: new Date().toISOString(),
+      projectName: document.getElementById('projectName').value || "Projet_Make",
+      interScenarioRelation: document.getElementById('interScenarioRelation').value,
+      scenarioInput: document.getElementById('scenarioInput').value,
+      scenariosList: scenariosList,
+      attachedFiles: attachedFiles
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Projet_Make_Architect_${(data.projectName || "export").replace(/\s+/g, "_")}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("💾 Projet complet exporté en .json !");
+  }
+
+  function importProjectJson(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data = JSON.parse(e.target.result);
+        document.getElementById('scenarioInput').value = data.scenarioInput || "";
+        document.getElementById('projectName').value = data.projectName || "";
+        if (data.interScenarioRelation) document.getElementById('interScenarioRelation').value = data.interScenarioRelation;
+        attachedFiles = Array.isArray(data.attachedFiles) ? data.attachedFiles : [];
+        scenariosList = Array.isArray(data.scenariosList) ? data.scenariosList : [];
+        activeScenarioIdx = 0;
+        renderAttachments();
+        if (scenariosList.length > 0) {
+          showWorkspaceCards();
+          renderScenarioPills();
+          loadActiveScenarioUI();
+        }
+        autoSaveProject();
+        showToast("✅ Projet importé avec succès !");
+      } catch (err) {
+        alert("Le fichier JSON sélectionné n'est pas valide.");
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = "";
+  }
+
+  function resetAllStorage() {
+    if (!confirm("Effacer toutes les données locales du projet en cours ?")) return;
+    localStorage.removeItem(STORAGE_KEY);
+    document.getElementById('scenarioInput').value = '';
+    document.getElementById('projectName').value = '';
+    attachedFiles = [];
+    scenariosList = [];
+    activeScenarioIdx = 0;
+    renderAttachments();
+    ['auditSection','multiScenarioBar','generalQuestionsCard','visualSchemaCard','schemaCard','exportCard'].forEach(id => {
+      document.getElementById(id).style.display = 'none';
+    });
+    document.getElementById('lastSavedTime').textContent = "Projet réinitialisé";
+    showToast("🗑️ Projet effacé");
+  }
+
+  // ==========================================
+  // ATTACHMENTS (UP TO 5 FILES)
+  // ==========================================
+  function addAttachment() {
+    if (attachedFiles.length >= 5) {
+      alert("Limite de 5 pièces jointes maximum atteinte.");
+      return;
+    }
+    const fileInput = document.getElementById('attachmentFileInput');
+    const docType = document.getElementById('attachmentType').value;
+    if (!fileInput.files || !fileInput.files[0]) {
+      alert("Sélectionnez d'abord un fichier.");
+      return;
+    }
+    const file = fileInput.files[0];
+    const isImage = file.type.startsWith('image/');
+    const isTextReadable = /\.(md|txt|json|csv|xml|bpmn)$/i.test(file.name) || file.type.startsWith('text/');
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      attachedFiles.push({
+        id: Date.now() + Math.random(),
+        docType,
+        name: file.name,
+        sizeKb: Math.max(1, Math.round(file.size / 1024)),
+        isImage,
+        isTextReadable,
+        dataUrl: isImage ? e.target.result : null,
+        textContent: isTextReadable ? e.target.result.slice(0, 6000) : null,
+        quickNote: ""
+      });
+      fileInput.value = "";
+      renderAttachments();
+      autoSaveProject();
+      updateExport();
+      showToast(`📎 Pièce jointe ajoutée (${attachedFiles.length}/5)`);
+    };
+    if (isImage) reader.readAsDataURL(file);
+    else if (isTextReadable) reader.readAsText(file);
+    else {
+      attachedFiles.push({ id: Date.now() + Math.random(), docType, name: file.name, sizeKb: Math.max(1, Math.round(file.size / 1024)), isImage: false, isTextReadable: false, dataUrl: null, textContent: null, quickNote: "" });
+      fileInput.value = "";
+      renderAttachments();
+      autoSaveProject();
+      updateExport();
+    }
+  }
+
+  function removeAttachment(id) {
+    attachedFiles = attachedFiles.filter(f => f.id !== id);
+    renderAttachments();
+    autoSaveProject();
+    updateExport();
+  }
+
+  function updateAttachmentNote(id, val) {
+    const f = attachedFiles.find(a => a.id === id);
+    if (f) { f.quickNote = val; autoSaveProject(); updateExport(); }
+  }
+
+  function renderAttachments() {
+    document.getElementById('attCount').textContent = attachedFiles.length;
+    const listEl = document.getElementById('attachmentList');
+    listEl.innerHTML = '';
+    attachedFiles.forEach(att => {
+      const card = document.createElement('div');
+      card.className = 'attachment-item';
+      let previewHtml = '';
+      if (att.isImage && att.dataUrl) {
+        previewHtml = `<img src="${att.dataUrl}" class="attachment-preview-img" alt="${escapeHtml(att.name)}">`;
+      } else if (att.isTextReadable && att.textContent) {
+        previewHtml = `<div class="attachment-preview-text">${escapeHtml(att.textContent.slice(0, 150))}...</div>`;
+      }
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
+          <span class="attachment-type-tag">${escapeHtml(att.docType)}</span>
+          <button type="button" class="btn-danger-sm" onclick="removeAttachment(${att.id})">Retirer</button>
+        </div>
+        <div style="font-size:0.82rem; font-weight:600; word-break:break-all;">📄 ${escapeHtml(att.name)} (${att.sizeKb} Ko)</div>
+        ${previewHtml}
+        <input type="text" placeholder="Note rapide (ex : Table Clients : ID, Email, Statut)" value="${escapeHtml(att.quickNote || '')}" oninput="updateAttachmentNote(${att.id}, this.value)" style="font-size:0.78rem; padding:0.3rem 0.45rem;">
+      `;
+      listEl.appendChild(card);
+    });
+  }
+
+  // ==========================================
+  // SCENARIO ANALYZER & EXAMPLES
+  // ==========================================
+  function loadExample(type) {
+    const input = document.getElementById('scenarioInput');
+    if (type === 'vague') {
+      input.value = "Je veux automatiser mes devis et prévenir mon équipe quand un client valide.";
+    } else if (type === 'single') {
+      input.value = "Quand un formulaire Tally est soumis, vérifier si le client existe dans Airtable (table Contacts) via son e-mail. S'il existe, mettre à jour la table Contacts ; sinon créer le contact, parcourir la liste des produits commandés pour créer chaque ligne dans la table Lignes_Commande, regrouper le récapitulatif et envoyer une notification sur Slack.";
+    } else {
+      input.value = [
+        "1. Quand un formulaire Tally est soumis, vérifier si le client existe dans Airtable (table Contacts) via son e-mail, le créer ou le mettre à jour, puis créer ses lignes dans la table Commandes.",
+        "2. Tous les lundis matin à 8h, rechercher les commandes en attente dans Airtable (table Commandes) et envoyer un récapitulatif hebdomadaire sur Slack.",
+        "3. Quand un paiement Stripe est validé, mettre à jour le statut de la facture dans Airtable (table Factures) et envoyer un e-mail de confirmation via Gmail."
+      ].join("\n");
+    }
+    analyzeScenario();
+  }
+
+  function showWorkspaceCards() {
+    ['multiScenarioBar','generalQuestionsCard','visualSchemaCard','schemaCard','exportCard'].forEach(id => {
+      document.getElementById(id).style.display = 'block';
+    });
+  }
+
+  function splitIntoSubScenarios(rawText) {
+    const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    if (lines.length > 1) {
+      const merged = [];
+      lines.forEach(line => {
+        const startsNew = /^(\d+[\.\)\-]|[-*•]|sc[ée]nario\s*\d+|flux\s*\d+|quand|lorsque|chaque|tous les|toutes les|d[èe]s que)/i.test(line);
+        if (startsNew || merged.length === 0) merged.push(line.replace(/^(\d+[\.\)\-]|[-*•])\s*/, ''));
+        else merged[merged.length - 1] += " " + line;
+      });
+      if (merged.length > 1) return merged;
+    }
+    const splits = rawText.split(/(?:;\s*|\.\s+)(?=(?:quand|lorsque|chaque|tous les|toutes les|d[èe]s que)\b)/i).map(s => s.trim()).filter(s => s.length > 12);
+    return splits.length > 1 ? splits : [rawText];
+  }
+
+  function buildScenarioObjectFromText(segmentText, index) {
+    const lower = segmentText.toLowerCase();
+    const codeStr = String(index + 1).padStart(2, '0');
+    const foundTools = [];
+    toolCatalog.forEach(t => {
+      if (lower.includes(t.key) && !foundTools.some(f => f.label === t.label)) foundTools.push(t);
+    });
+
+    const isCron = /(tous les|toutes les|chaque lundi|chaque matin|chaque jour|chaque semaine|planifi[ée]|à \d+h)/i.test(lower);
+    const hasUpsert = /(si |sinon|existe|mettre à jour|maj|créer ou|upsert|vérifier)/i.test(lower);
+    const hasArray = /(liste|produits|lignes|plusieurs|articles|tableau|boucle)/i.test(lower);
+    const hasNotif = /(slack|email|mail|notification|prévenir|alerte|envoyer)/i.test(lower);
+
+    let srcObj = foundTools[0] || { label: "Webhooks", triggerEn: "Webhooks > Custom webhook", isPolling: false };
+    let tgtObj = foundTools.find((t, i) => i > 0 && t.searchEn) || foundTools[1] || foundTools[0] || { label: "Airtable", searchEn: "Airtable > Search Records", createEn: "Airtable > Create a Record", updateEn: "Airtable > Update a Record" };
+    if (isCron) {
+      srcObj = { label: "Schedule", triggerEn: "Schedule > Every day / week", isPolling: true };
+      tgtObj = foundTools.find(t => t.searchEn) || foundTools[0] || tgtObj;
+    }
+    const notifObj = foundTools.find(t => ['Slack','Gmail','Email'].includes(t.label)) || { label: "Slack", createEn: "Slack > Send a Message" };
+
+    const tableMatches = [];
+    const rx = /table\s+([a-zA-Z0-9_À-ÿ]+)/gi;
+    let m;
+    while ((m = rx.exec(segmentText)) !== null) tableMatches.push(m[1]);
+    const mainTable = tableMatches[0] || "Enregistrements";
+    const subTable = tableMatches[1] || "Lignes_Details";
+
+    const nodes = [
+      {
+        step: "TRIGGER",
+        name: isCron ? "Trigger - Planification périodique" : `Trigger - ${srcObj.label} (Déclencheur)`,
+        enModule: srcObj.triggerEn || `${srcObj.label} > Watch Events`,
+        filterBefore: "",
+        role: "Lance l'automatisation et charge le bundle d'entrée.",
+        questions: ["Confirmez-vous le mode de déclenchement (Instant vs Polling) et le format des champs reçus ?"],
+        answer: "",
+        mappings: []
+      },
+      {
+        step: "VARIABLES",
+        name: `Variables - Config [${mainTable}]`,
+        enModule: "Tools > Set multiple variables",
+        filterBefore: isCron ? "" : "Clé unique exists & Statut valide",
+        role: "Centralise les IDs de bases, constantes et conversions de dates.",
+        questions: ["Quels champs obligatoires doivent être vérifiés dans le filtre d'entrée ?"],
+        answer: "",
+        mappings: []
+      },
+      {
+        step: "SEARCH",
+        name: `Recherche - ${tgtObj.label} - Table [${mainTable}]`,
+        enModule: tgtObj.searchEn || `${tgtObj.label} > Search Records`,
+        filterBefore: "",
+        role: `Recherche dans la table [${mainTable}] pour éviter les doublons.`,
+        questions: [`Confirmez-vous la table [${mainTable}] et la clé unique utilisée pour la recherche ?`],
+        answer: "",
+        mappings: []
+      }
+    ];
+
+    if (isCron) {
+      nodes.push({
+        step: "AGGREGATOR",
+        name: `Regroupement - Récapitulatif [${mainTable}]`,
+        enModule: "Tools > Text aggregator",
+        filterBefore: "Total number of bundles > 0",
+        role: "Consolide toutes les lignes trouvées en un seul message.",
+        questions: ["Quelles colonnes doivent apparaître dans chaque ligne du récapitulatif ?"],
+        answer: "",
+        mappings: []
+      });
+    } else if (hasUpsert) {
+      nodes.push({
+        step: "FLOW CONTROL",
+        name: `Router - [${mainTable}] (Existe vs Nouveau)`,
+        enModule: "Flow Control > Router",
+        filterBefore: "",
+        role: "Sépare le flux : Mise à jour (Branche A) vs Création (Branche B).",
+        questions: ["Branche A (Existe déjà) : faut-il écraser tous les champs ou seulement les non-vides ?"],
+        answer: "",
+        mappings: []
+      });
+      if (hasArray) {
+        nodes.push({
+          step: "ITERATOR",
+          name: `Boucle - Découpe liste [${subTable}]`,
+          enModule: "Flow Control > Iterator",
+          filterBefore: "Nouvel enregistrement (Total bundles = 0)",
+          role: "Découpe le tableau d'éléments pour traiter chaque ligne individuellement.",
+          questions: ["Quel est le nom exact du tableau (Array) reçu en entrée ?"],
+          answer: "",
+          mappings: []
+        });
+      }
+      nodes.push({
+        step: "CREATE",
+        name: `Création - ${tgtObj.label} - Table [${hasArray ? subTable : mainTable}]`,
+        enModule: tgtObj.createEn || `${tgtObj.label} > Create a Record`,
+        filterBefore: hasArray ? "" : "Nouvel enregistrement (Total bundles = 0)",
+        role: `Crée l'enregistrement dans la table [${hasArray ? subTable : mainTable}].`,
+        questions: ["Complétez ci-dessous le mapping exact des champs obligatoires."],
+        answer: "",
+        mappings: [
+          { target: "Email", source: "{{1.email}}", transform: "lower()" },
+          { target: "Date_Creation", source: "{{now}}", transform: "formatDate(YYYY-MM-DD)" }
+        ]
+      });
+    } else {
+      nodes.push({
+        step: "UPDATE / CREATE",
+        name: `Écriture - ${tgtObj.label} - Table [${mainTable}]`,
+        enModule: tgtObj.updateEn || tgtObj.createEn || `${tgtObj.label} > Update a Record`,
+        filterBefore: "",
+        role: `Écrit les données dans la table [${mainTable}].`,
+        questions: ["Complétez le mapping des champs ci-dessous."],
+        answer: "",
+        mappings: [
+          { target: "Statut", source: "Validé", transform: "" }
+        ]
+      });
+    }
+
+    if (hasNotif || isCron || foundTools.length >= 2) {
+      nodes.push({
+        step: "NOTIFICATION",
+        name: `Notification - ${notifObj.label}`,
+        enModule: notifObj.createEn || "Slack > Send a Message",
+        filterBefore: "",
+        role: `Envoie la confirmation finale via ${notifObj.label}.`,
+        questions: [`Quel canal ou destinataire exact sur ${notifObj.label} ?`],
+        answer: "",
+        mappings: []
+      });
+    }
+
+    return {
+      code: codeStr,
+      rawSegment: segmentText,
+      sourceLabel: srcObj.label,
+      targetLabel: tgtObj.label,
+      customTitle: `${codeStr} - ${srcObj.label} vers ${tgtObj.label} - Gestion [${mainTable}]`,
+      originSource: "Énoncé principal",
+      makePlan: "Core (10 000 ops/mois - min 1 min)",
+      uniqueKey: isCron ? "Aucune" : "Email",
+      schedulingMode: isCron ? "Scheduled (Cron quotidien / hebdo)" : (srcObj.isPolling ? "Polling (Scheduled) — 15 min" : "Instant (Webhook / ACID) — Nouvelles données"),
+      errorPolicy: "Break (Incomplete Executions + Retry auto)",
+      runsPerDay: isCron ? 1 : 25,
+      nodes
+    };
+  }
+
+  function extractAutomationsFromAttachments() {
+    const out = [];
+    attachedFiles.forEach(att => {
+      if (!att.isTextReadable || !att.textContent || att.docType.includes("Payload JSON")) return;
+      att.textContent.split(/\r?\n/).map(l => l.trim()).filter(Boolean).forEach(line => {
+        const clean = line.replace(/^([#\-*•>]+|\d+[\.\)\-])\s*/, '').trim();
+        if (clean.length < 20) return;
+        const ok = /(quand|lorsque|chaque|tous les|d[èe]s que|automatis|synchronis|envoyer|cr[ée]er|mettre à jour|notifier|airtable|tally|slack|gmail|stripe)/i.test(clean);
+        const excl = /(non inclus|hors p[ée]rim[èe]tre|exclu)/i.test(clean);
+        if (ok && !excl) out.push({ text: clean, origin: `${att.docType} (${att.name})` });
+      });
+    });
+    return out;
+  }
+
+  function analyzeScenario() {
+    const text = document.getElementById('scenarioInput').value.trim();
+    const docSegs = extractAutomationsFromAttachments();
+    if (!text && docSegs.length === 0) {
+      alert("Veuillez saisir un énoncé ou joindre une Note de cadrage lisible.");
+      return;
+    }
+
+    const lower = (text + " " + docSegs.map(d => d.text).join(" ")).toLowerCase();
+    currentMissingItems = [];
+    if (toolCatalog.filter(t => lower.includes(t.key)).length < 2) currentMissingItems.push("<strong>Outils manquants :</strong> Précisez les applications sources et cibles exactes.");
+    if (!/(quand|lorsque|chaque|tous les|webhook|formulaire|soumis|stripe)/i.test(lower)) currentMissingItems.push("<strong>Déclencheur flou :</strong> Précisez ce qui lance chaque scénario.");
+    if (!/(table|onglet|base|contacts|clients|commandes|devis|factures)/i.test(lower)) currentMissingItems.push("<strong>Tables non nommées :</strong> Précisez le nom exact des tables.");
+
+    const segs = [];
+    if (text) splitIntoSubScenarios(text).forEach(s => segs.push({ text: s, origin: "Énoncé principal" }));
+    docSegs.forEach(d => {
+      if (!segs.some(e => e.text.toLowerCase().includes(d.text.toLowerCase().slice(0, 30))) && segs.length < 10) segs.push(d);
+    });
+
+    scenariosList = segs.map((it, i) => {
+      const sc = buildScenarioObjectFromText(it.text, i);
+      sc.originSource = it.origin;
+      return sc;
+    });
+    activeScenarioIdx = 0;
+
+    showWorkspaceCards();
+    renderAuditSection();
+    renderScenarioPills();
+    loadActiveScenarioUI();
+    autoSaveProject();
+  }
+
+  function renderAuditSection() {
+    const auditDiv = document.getElementById('auditSection');
+    auditDiv.style.display = 'block';
+    if (currentMissingItems.length > 0) {
+      auditDiv.innerHTML = `<div class="alert alert-warning"><h3>⚠️ Points à préciser (${scenariosList.length} scénario${scenariosList.length>1?'s':''} détecté${scenariosList.length>1?'s':''})</h3><ul>${currentMissingItems.map(i=>`<li>${i}</li>`).join('')}</ul></div>`;
+    } else {
+      auditDiv.innerHTML = `<div class="alert alert-success"><h3>✅ Besoin clair — ${scenariosList.length} scénario${scenariosList.length>1?'s':''} prêt${scenariosList.length>1?'s':''} à personnaliser étape par étape</h3></div>`;
+    }
+  }
+
+  function renderScenarioPills() {
+    document.getElementById('scenarioTotalCount').textContent = `${scenariosList.length} proposition${scenariosList.length>1?'s':''}`;
+    document.getElementById('btnRemoveScenario').style.display = scenariosList.length > 1 ? 'inline-block' : 'none';
+    const row = document.getElementById('scenarioPillsRow');
+    row.innerHTML = '';
+    scenariosList.forEach((sc, idx) => {
+      const card = document.createElement('div');
+      card.className = 'proposal-card' + (idx === activeScenarioIdx ? ' active' : '');
+      const isDoc = sc.originSource && sc.originSource !== 'Énoncé principal';
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; gap:0.4rem;">
+          <span class="proposal-num-badge">SCÉNARIO ${escapeHtml(sc.code)}</span>
+          <span class="proposal-source-tag ${isDoc ? 'from-doc' : ''}">📌 ${escapeHtml(sc.originSource || 'Énoncé')}</span>
+        </div>
+        <div style="font-weight:700; font-size:0.94rem; color:#1e1b4b;">${escapeHtml(sc.customTitle)}</div>
+        <div style="font-size:0.78rem; color:#475569;">${escapeHtml(sc.sourceLabel)} ➔ ${escapeHtml(sc.targetLabel)} • <strong>${sc.nodes.length} nœuds</strong></div>
+      `;
+      card.onclick = () => { activeScenarioIdx = idx; renderScenarioPills(); loadActiveScenarioUI(); autoSaveProject(); };
+      row.appendChild(card);
+    });
+  }
+
+  function addManualScenario() {
+    const idx = scenariosList.length;
+    const sc = buildScenarioObjectFromText("Nouveau scénario : Webhook vers Airtable (table Contacts)", idx);
+    sc.originSource = "Ajout manuel";
+    scenariosList.push(sc);
+    activeScenarioIdx = idx;
+    renderScenarioPills();
+    loadActiveScenarioUI();
+    autoSaveProject();
+    showToast(`➕ Scénario ${sc.code} ajouté`);
+  }
+
+  function removeActiveScenario() {
+    if (scenariosList.length <= 1) return;
+    scenariosList.splice(activeScenarioIdx, 1);
+    scenariosList.forEach((s, i) => s.code = String(i + 1).padStart(2, '0'));
+    activeScenarioIdx = Math.max(0, activeScenarioIdx - 1);
+    renderScenarioPills();
+    loadActiveScenarioUI();
+    autoSaveProject();
+  }
+
+  function loadActiveScenarioUI() {
+    const sc = scenariosList[activeScenarioIdx];
+    if (!sc) return;
+    document.getElementById('activeScenBadge').textContent = `Scénario ${sc.code}`;
+    document.getElementById('scenarioCode').value = sc.code;
+    document.getElementById('scenarioCustomTitle').value = sc.customTitle;
+    document.getElementById('uniqueKey').value = sc.uniqueKey || "";
+    document.getElementById('schedulingMode').value = sc.schedulingMode;
+    document.getElementById('errorPolicy').value = sc.errorPolicy;
+    document.getElementById('runsPerDay').value = sc.runsPerDay || 25;
+    document.getElementById('makePlan').value = sc.makePlan;
+    document.getElementById('visualDiagramTitle').textContent = sc.customTitle;
+    document.getElementById('scenarioTitlePreview').textContent = sc.customTitle;
+
+    renderCreditsEstimator();
+    renderNodesEditor();
+    renderMakeVisualDiagram();
+    updateExport();
+  }
+
+  function saveActiveScenarioMeta() {
+    const sc = scenariosList[activeScenarioIdx];
+    if (!sc) return;
+    sc.code = document.getElementById('scenarioCode').value.trim() || sc.code;
+    sc.customTitle = document.getElementById('scenarioCustomTitle').value.trim() || sc.customTitle;
+    sc.uniqueKey = document.getElementById('uniqueKey').value;
+    sc.schedulingMode = document.getElementById('schedulingMode').value;
+    sc.errorPolicy = document.getElementById('errorPolicy').value;
+    sc.runsPerDay = Math.max(1, parseInt(document.getElementById('runsPerDay').value || "1", 10));
+    sc.makePlan = document.getElementById('makePlan').value;
+
+    document.getElementById('activeScenBadge').textContent = `Scénario ${sc.code}`;
+    document.getElementById('visualDiagramTitle').textContent = sc.customTitle;
+    document.getElementById('scenarioTitlePreview').textContent = sc.customTitle;
+    renderScenarioPills();
+    renderCreditsEstimator();
+    autoSaveProject();
+    updateExport();
+  }
+
+  function computeScenarioMonthlyOps(sc) {
+    const activeModules = sc.nodes.filter(n => !n.enModule.toLowerCase().includes("router")).length;
+    const baseOps = (sc.runsPerDay || 1) * activeModules * 30;
+    let pollingOps = 0;
+    if (sc.schedulingMode.includes("1 min")) pollingOps = 43200;
+    else if (sc.schedulingMode.includes("15 min")) pollingOps = 2880;
+    else if (sc.schedulingMode.includes("Scheduled (Cron")) pollingOps = 30;
+    return baseOps + pollingOps;
+  }
+
+  function renderCreditsEstimator() {
+    const sc = scenariosList[activeScenarioIdx];
+    if (!sc) return;
+    const activeModules = sc.nodes.filter(n => !n.enModule.toLowerCase().includes("router")).length;
+    const monthlyOps = computeScenarioMonthlyOps(sc);
+    const totalOps = scenariosList.reduce((acc, s) => acc + computeScenarioMonthlyOps(s), 0);
+
+    document.getElementById('kpiModulesCount').textContent = activeModules;
+    document.getElementById('kpiMonthlyOps').textContent = monthlyOps.toLocaleString('fr-FR');
+    document.getElementById('kpiTotalProjectOps').textContent = totalOps.toLocaleString('fr-FR');
+
+    const warnEl = document.getElementById('creditsWarning');
+    if (sc.schedulingMode.includes("1 min")) {
+      warnEl.style.display = 'block';
+      warnEl.textContent = "⚠️ Un Polling Trigger toutes les 1 minute consomme ~43 200 crédits/mois même sans nouvelle donnée. Privilégiez un Webhook (Instant).";
+    } else if (totalOps > 10000 && sc.makePlan.includes("Core")) {
+      warnEl.style.display = 'block';
+      warnEl.textContent = "⚠️ Estimation supérieure à 10 000 ops/mois : pensez à placer un filtre dès le Trigger ou à ajuster le forfait Make.";
+    } else {
+      warnEl.style.display = 'none';
+    }
+  }
+
+  // ==========================================
+  // INTERACTIVE NODE EDITOR & MAPPING TABLE
+  // ==========================================
+  function addNodeToActiveScenario() {
+    const sc = scenariosList[activeScenarioIdx];
+    if (!sc) return;
+    const enModule = document.getElementById('newNodeModuleSelect').value;
+    const customTitle = document.getElementById('newNodeCustomTitle').value.trim() || enModule;
+    const isWrite = /(create|update|add a row|send)/i.test(enModule);
+    sc.nodes.push({
+      step: enModule.split('>')[0].trim().toUpperCase(),
+      name: customTitle,
+      enModule,
+      filterBefore: "",
+      role: `Étape ajoutée manuellement : ${enModule}.`,
+      questions: ["Précisez les paramètres ou filtres attendus pour ce module."],
+      answer: "",
+      mappings: isWrite ? [{ target: "Champ_cible", source: "{{1.valeur}}", transform: "" }] : []
+    });
+    document.getElementById('newNodeCustomTitle').value = "";
+    renderNodesEditor();
+    renderCreditsEstimator();
+    renderMakeVisualDiagram();
+    autoSaveProject();
+    updateExport();
+    showToast("➕ Nœud ajouté au scénario");
+  }
+
+  function moveNode(idx, delta) {
+    const sc = scenariosList[activeScenarioIdx];
+    const targetIdx = idx + delta;
+    if (!sc || targetIdx < 0 || targetIdx >= sc.nodes.length) return;
+    const tmp = sc.nodes[idx];
+    sc.nodes[idx] = sc.nodes[targetIdx];
+    sc.nodes[targetIdx] = tmp;
+    renderNodesEditor();
+    renderMakeVisualDiagram();
+    autoSaveProject();
+    updateExport();
+  }
+
+  function removeNode(idx) {
+    const sc = scenariosList[activeScenarioIdx];
+    if (!sc || sc.nodes.length <= 1) return;
+    sc.nodes.splice(idx, 1);
+    renderNodesEditor();
+    renderCreditsEstimator();
+    renderMakeVisualDiagram();
+    autoSaveProject();
+    updateExport();
+  }
+
+  function saveNodeField(idx, field, value) {
+    const sc = scenariosList[activeScenarioIdx];
+    if (sc && sc.nodes[idx]) {
+      sc.nodes[idx][field] = value;
+      if (field === 'filterBefore') renderMakeVisualDiagram();
+      autoSaveProject();
+      updateExport();
+    }
+  }
+
+  function addMappingRow(nodeIdx) {
+    const sc = scenariosList[activeScenarioIdx];
+    if (!sc || !sc.nodes[nodeIdx]) return;
+    if (!Array.isArray(sc.nodes[nodeIdx].mappings)) sc.nodes[nodeIdx].mappings = [];
+    sc.nodes[nodeIdx].mappings.push({ target: "", source: "", transform: "" });
+    renderNodesEditor();
+    autoSaveProject();
+    updateExport();
+  }
+
+  function updateMappingCell(nodeIdx, rowIdx, key, val) {
+    const sc = scenariosList[activeScenarioIdx];
+    if (sc && sc.nodes[nodeIdx] && sc.nodes[nodeIdx].mappings[rowIdx]) {
+      sc.nodes[nodeIdx].mappings[rowIdx][key] = val;
+      autoSaveProject();
+      updateExport();
+    }
+  }
+
+  function removeMappingRow(nodeIdx, rowIdx) {
+    const sc = scenariosList[activeScenarioIdx];
+    if (sc && sc.nodes[nodeIdx] && sc.nodes[nodeIdx].mappings) {
+      sc.nodes[nodeIdx].mappings.splice(rowIdx, 1);
+      renderNodesEditor();
+      autoSaveProject();
+      updateExport();
+    }
+  }
+
+  function renderNodesEditor() {
+    const sc = scenariosList[activeScenarioIdx];
+    const flowDiv = document.getElementById('flowContainer');
+    flowDiv.innerHTML = '';
+    if (!sc) return;
+
+    sc.nodes.forEach((node, idx) => {
+      if (idx > 0) {
+        const arrow = document.createElement('div');
+        arrow.className = 'arrow-connector';
+        arrow.innerHTML = node.filterBefore
+          ? `↓<br><span class="filter-pill">🛡️ Filtre : ${escapeHtml(node.filterBefore)}</span><br>↓`
+          : `↓`;
+        flowDiv.appendChild(arrow);
+      }
+
+      const mappings = Array.isArray(node.mappings) ? node.mappings : [];
+      const mappingRowsHtml = mappings.map((m, rIdx) => `
+        <tr>
+          <td><input type="text" value="${escapeHtml(m.target)}" placeholder="Champ cible" oninput="updateMappingCell(${idx},${rIdx},'target',this.value)"></td>
+          <td><input type="text" value="${escapeHtml(m.source)}" placeholder="{{1.email}}" oninput="updateMappingCell(${idx},${rIdx},'source',this.value)"></td>
+          <td><input type="text" value="${escapeHtml(m.transform)}" placeholder="formatDate / ifempty" oninput="updateMappingCell(${idx},${rIdx},'transform',this.value)"></td>
+          <td style="width:32px; text-align:center;"><button type="button" class="btn-danger-sm" onclick="removeMappingRow(${idx},${rIdx})">×</button></td>
+        </tr>
+      `).join('');
+
+      const card = document.createElement('div');
+      card.className = 'node-card';
+      card.innerHTML = `
+        <div class="node-top">
+          <div class="node-title-group">
+            <span class="node-title">${idx + 1}. ${escapeHtml(node.name)}</span>
+            <span class="node-en-module">🔧 ${escapeHtml(node.enModule)}</span>
+          </div>
+          <div class="node-controls">
+            <span class="node-badge">${escapeHtml(node.step)}</span>
+            <button type="button" class="btn btn-secondary btn-sm" title="Monter" onclick="moveNode(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑</button>
+            <button type="button" class="btn btn-secondary btn-sm" title="Descendre" onclick="moveNode(${idx}, 1)" ${idx === sc.nodes.length - 1 ? 'disabled' : ''}>↓</button>
+            <button type="button" class="btn-danger-sm" title="Supprimer ce nœud" onclick="removeNode(${idx})">Suppr.</button>
+          </div>
+        </div>
+        <div class="node-body">
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.55rem; margin-bottom:0.55rem;">
+            <div>
+              <label style="font-size:0.78rem;">Filtre avant ce nœud (optionnel)</label>
+              <input type="text" value="${escapeHtml(node.filterBefore || '')}" placeholder="Ex : Email exists & Statut = Validé" oninput="saveNodeField(${idx},'filterBefore',this.value)" style="font-size:0.82rem; padding:0.4rem 0.55rem;">
+            </div>
+            <div>
+              <label style="font-size:0.78rem;">Rôle métier</label>
+              <input type="text" value="${escapeHtml(node.role || '')}" oninput="saveNodeField(${idx},'role',this.value)" style="font-size:0.82rem; padding:0.4rem 0.55rem;">
+            </div>
+          </div>
+
+          <div class="node-questions">
+            <strong>❓ Questions &amp; confirmations sur ce nœud :</strong>
+            <ul>${(node.questions || []).map(q => `<li>${escapeHtml(q)}</li>`).join('')}</ul>
+            <textarea class="node-answer-input" rows="2" placeholder="Saisissez ici vos réponses techniques pour ce nœud..." oninput="saveNodeField(${idx},'answer',this.value)">${escapeHtml(node.answer || '')}</textarea>
+          </div>
+
+          <div class="mapping-box">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:0.8rem; color:#1e1b4b;">🔀 Mapping Source → Cible (${mappings.length} champ${mappings.length>1?'s':''})</strong>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="addMappingRow(${idx})">+ Champ</button>
+            </div>
+            ${mappings.length > 0 ? `
+              <table class="mapping-table">
+                <thead><tr><th>Champ cible</th><th>Source / Variable</th><th>Transformation</th><th></th></tr></thead>
+                <tbody>${mappingRowsHtml}</tbody>
+              </table>
+            ` : ''}
+          </div>
+        </div>
+      `;
+      flowDiv.appendChild(card);
+    });
+  }
+
+  // ==========================================
+  // VISUAL MAKE SVG DIAGRAM
+  // ==========================================
+  function getAppVisualStyle(s) {
+    s = (s || "").toLowerCase();
+    if (s.includes("schedule")) return { color: "#4f46e5", light: "#a5b4fc", icon: "clock" };
+    if (s.includes("webhook") || s.includes("tally") || s.includes("typeform")) return { color: "#c2255c", light: "#f783ac", icon: "webhook" };
+    if (s.includes("airtable")) return { color: "#18bfff", light: "#74c0fc", icon: "airtable" };
+    if (s.includes("sheet")) return { color: "#0f9d58", light: "#69db7c", icon: "sheets" };
+    if (s.includes("drive") || s.includes("docs")) return { color: "#f4b400", light: "#ffe066", icon: "sheets" };
+    if (s.includes("notion")) return { color: "#1e293b", light: "#94a3b8", icon: "sheets" };
+    if (s.includes("slack")) return { color: "#4a154b", light: "#b197fc", icon: "default" };
+    if (s.includes("gmail") || s.includes("mail")) return { color: "#ea4335", light: "#ffa8a8", icon: "mail" };
+    if (s.includes("router") || s.includes("iterator")) return { color: "#2b8a3e", light: "#8ce99a", icon: "router" };
+    if (s.includes("tools") || s.includes("sleep") || s.includes("variable") || s.includes("aggregator")) return { color: "#6741d9", light: "#b197fc", icon: "tools" };
+    return { color: "#4f46e5", light: "#a5b4fc", icon: "default" };
+  }
+
+  function renderIconGlyph(type, cx, cy) {
+    if (type === "clock") return `<circle cx="${cx}" cy="${cy}" r="10" fill="none" stroke="#fff" stroke-width="2.2"/><polyline points="${cx},${cy-6} ${cx},${cy} ${cx+4},${cy+3}" fill="none" stroke="#fff" stroke-width="2.2"/>`;
+    if (type === "webhook") return `<circle cx="${cx}" cy="${cy-6}" r="3" fill="none" stroke="#fff" stroke-width="2"/><circle cx="${cx-6}" cy="${cy+5}" r="3" fill="none" stroke="#fff" stroke-width="2"/><circle cx="${cx+6}" cy="${cy+5}" r="3" fill="none" stroke="#fff" stroke-width="2"/>`;
+    if (type === "airtable") return `<polygon points="${cx},${cy-10} ${cx+11},${cy-5} ${cx},${cy} ${cx-11},${cy-5}" fill="#fff"/><polygon points="${cx-11},${cy-2} ${cx-1},${cy+3} ${cx-1},${cy+11} ${cx-11},${cy+6}" fill="#fff" opacity="0.85"/><polygon points="${cx+11},${cy-2} ${cx+1},${cy+3} ${cx+1},${cy+11} ${cx+11},${cy+6}" fill="#fff" opacity="0.7"/>`;
+    if (type === "mail") return `<rect x="${cx-10}" y="${cy-7}" width="20" height="14" rx="2" fill="none" stroke="#fff" stroke-width="2"/><polyline points="${cx-10},${cy-6} ${cx},${cy+2} ${cx+10},${cy-6}" fill="none" stroke="#fff" stroke-width="2"/>`;
+    if (type === "router") return `<circle cx="${cx-6}" cy="${cy}" r="2.6" fill="#fff"/><circle cx="${cx+6}" cy="${cy-6}" r="2.6" fill="#fff"/><circle cx="${cx+6}" cy="${cy+6}" r="2.6" fill="#fff"/><path d="M${cx-3},${cy} L${cx+3},${cy-6} M${cx-3},${cy} L${cx+3},${cy+6}" stroke="#fff" stroke-width="2"/>`;
+    if (type === "tools") return `<text x="${cx}" y="${cy+5}" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">{x}</text>`;
+    if (type === "sheets") return `<rect x="${cx-8}" y="${cy-9}" width="16" height="18" rx="2" fill="none" stroke="#fff" stroke-width="2"/><line x1="${cx-4}" y1="${cy-2}" x2="${cx+4}" y2="${cy-2}" stroke="#fff" stroke-width="1.6"/>`;
+    return `<circle cx="${cx}" cy="${cy}" r="7" fill="none" stroke="#fff" stroke-width="2.2"/>`;
+  }
+
+  function renderMakeVisualDiagram() {
+    const wrap = document.getElementById('visualCanvasWrap');
+    const sc = scenariosList[activeScenarioIdx];
+    if (!sc || !sc.nodes.length) return;
+    const stepW = 185, startX = 90, baseY = 78;
+    const svgW = Math.max(720, startX + sc.nodes.length * stepW + 30);
+    const svgH = 165;
+    let svg = `<svg id="makeGeneratedSvg" width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" xmlns="http://www.w3.org/2000/svg">`;
+    sc.nodes.forEach((node, idx) => {
+      const cx = startX + idx * stepW;
+      const st = getAppVisualStyle(node.enModule + " " + node.name);
+      if (idx > 0) {
+        const prevX = startX + (idx - 1) * stepW;
+        const midX = (prevX + cx) / 2;
+        [-10, 0, 10].forEach(dx => svg += `<circle cx="${midX + dx}" cy="${baseY}" r="3" fill="${st.color}" opacity="0.5"/>`);
+        if (node.filterBefore) svg += `<polygon points="${midX-5},${baseY+9} ${midX+5},${baseY+9} ${midX+1.5},${baseY+14} ${midX+1.5},${baseY+18} ${midX-1.5},${baseY+18} ${midX-1.5},${baseY+14}" fill="none" stroke="#475569" stroke-width="1.2"/>`;
+      }
+      svg += `<circle cx="${cx}" cy="${baseY}" r="30" fill="${st.color}"/>` + renderIconGlyph(st.icon, cx, baseY);
+      if (idx === 0) {
+        svg += `<circle cx="${cx-21}" cy="${baseY+21}" r="10" fill="#fff" stroke="${st.color}" stroke-width="2.2"/><polygon points="${cx-20},${baseY+14} ${cx-25},${baseY+22} ${cx-20},${baseY+22} ${cx-22},${baseY+28} ${cx-16},${baseY+20} ${cx-21},${baseY+20}" fill="${st.color}"/>`;
+      }
+      const shortName = node.name.length > 22 ? node.name.slice(0, 20) + "…" : node.name;
+      const shortEn = node.enModule.length > 26 ? node.enModule.slice(0, 24) + "…" : node.enModule;
+      svg += `<text x="${cx}" y="${baseY+48}" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="700">${escapeXml(shortName)} (${idx+1})</text>`;
+      svg += `<text x="${cx}" y="${baseY+63}" text-anchor="middle" fill="#64748b" font-size="9">${escapeXml(shortEn)}</text>`;
+    });
+    svg += `</svg>`;
+    wrap.innerHTML = svg;
+  }
+
+  function downloadDiagramSvg() {
+    const el = document.getElementById('makeGeneratedSvg');
+    if (!el) return;
+    const blob = new Blob([new XMLSerializer().serializeToString(el)], { type: "image/svg+xml;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `Schema_Make_${(scenariosList[activeScenarioIdx]?.code || '01')}.svg`;
+    a.click();
+    showToast("📐 SVG téléchargé");
+  }
+
+  function downloadDiagramPng() {
+    const el = document.getElementById('makeGeneratedSvg');
+    if (!el) return;
+    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(el)], { type: "image/svg+xml;charset=utf-8" }));
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = el.getAttribute("width") * 2;
+      c.height = el.getAttribute("height") * 2;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.scale(2, 2); ctx.drawImage(img, 0, 0);
+      URL.revokeObjectURL(url);
+      c.toBlob(b => {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(b);
+        a.download = `Schema_Make_${(scenariosList[activeScenarioIdx]?.code || '01')}.png`;
+        a.click();
+        showToast("🖼️ PNG téléchargé");
+      });
+    };
+    img.src = url;
+  }
+
+  // ==========================================
+  // EXPORTS: SPEC, AI PROMPT & BLUEPRINT JSON
+  // ==========================================
+  function switchExportView(mode) {
+    currentExportMode = mode;
+    document.getElementById('btnViewSpec').classList.toggle('active', mode === 'spec');
+    document.getElementById('btnViewPrompt').classList.toggle('active', mode === 'prompt');
+    document.getElementById('btnViewBlueprint').classList.toggle('active', mode === 'blueprint');
+    updateExport();
+  }
+
+  function buildBlueprintJsonObject(sc) {
+    const flow = sc.nodes.map((n, i) => ({
+      id: i + 1,
+      module: n.enModule.toLowerCase().includes("webhook") ? "gateway:CustomWebHook"
+            : n.enModule.toLowerCase().includes("router") ? "builtin:BasicRouter"
+            : n.enModule.toLowerCase().includes("iterator") ? "builtin:BasicFeeder"
+            : n.enModule.toLowerCase().includes("aggregator") ? "util:TextAggregator"
+            : n.enModule.toLowerCase().includes("sleep") ? "util:FunctionSleep"
+            : n.enModule.toLowerCase().includes("variable") ? "util:SetVariables"
+            : "http:ActionSendData",
+      version: 1,
+      parameters: {},
+      mapper: (n.mappings || []).reduce((acc, m) => { if (m.target) acc[m.target] = m.source; return acc; }, {}),
+      metadata: {
+        designer: { x: i * 300, y: 0, name: n.name },
+        note: `Module recommandé : ${n.enModule}${n.filterBefore ? ' | Filtre : ' + n.filterBefore : ''}`
+      },
+      filter: n.filterBefore ? { name: n.filterBefore, conditions: [[{ a: "", b: "", o: "exist" }]] } : undefined
+    }));
+    return {
+      name: sc.customTitle,
+      flow,
+      metadata: {
+        instant: sc.schedulingMode.includes("Instant"),
+        version: 1,
+        scenario: { roundtrips: 1, maxErrors: 3, autoCommit: true, sequential: false, confidential: false, dataloss: false, dlq: sc.errorPolicy.includes("Break") }
+      }
+    };
+  }
+
+  function buildSpecMarkdown() {
+    const project = document.getElementById('projectName').value.trim() || "Projet_Make";
+    const lines = [
+      `# CAHIER DE CADRAGE MAKE — ${project}`,
+      `- **Scénarios :** ${scenariosList.length} | **Relation :** ${document.getElementById('interScenarioRelation').value}`,
+      `- **Crédits mensuels estimés (total) :** ${scenariosList.reduce((a,s)=>a+computeScenarioMonthlyOps(s),0).toLocaleString('fr-FR')} ops/mois`,
+      "",
+      `## Besoin initial`,
+      `> ${document.getElementById('scenarioInput').value.trim().replace(/\n/g, "\n> ")}`
+    ];
+    if (attachedFiles.length) {
+      lines.push("", `## Pièces jointes de référence (${attachedFiles.length})`);
+      attachedFiles.forEach((f,i) => {
+        lines.push(`- **${i+1}. [${f.docType}]** \`${f.name}\` ${f.quickNote ? '— ' + f.quickNote : ''}`);
+        if (f.isTextReadable && f.textContent) lines.push("```text", f.textContent.slice(0, 1500), "```");
+      });
+    }
+    scenariosList.forEach(sc => {
+      lines.push("", `---`, `## SCÉNARIO ${sc.code} : ${sc.customTitle}`, `- **Déclenchement :** ${sc.schedulingMode} | **Clé unique :** ${sc.uniqueKey} | **Error Handler :** ${sc.errorPolicy} | **~${computeScenarioMonthlyOps(sc).toLocaleString('fr-FR')} ops/mois**`);
+      sc.nodes.forEach((n, i) => {
+        if (n.filterBefore) lines.push(`  [FILTRE] ${n.filterBefore}`);
+        lines.push(`### ${sc.code}.${i+1} ${n.name}`, `- **Module EN :** \`${n.enModule}\``, `- **Rôle :** ${n.role}`);
+        if (n.answer) lines.push(`- **Réponse validée :** ${n.answer}`);
+        if (n.mappings && n.mappings.length) {
+          lines.push(`- **Mapping :**`);
+          n.mappings.forEach(m => { if (m.target || m.source) lines.push(`  - \`${m.target}\` ← \`${m.source}\` ${m.transform ? '('+m.transform+')' : ''}`); });
+        }
+      });
+    });
+    return lines.join("\n");
+  }
+
+  function buildAiPromptMarkdown() {
+    return [
+      `Tu es un architecte senior Make (ex-Integromat), expert de la documentation officielle (${getSavedDocUrl()}).`,
+      `À partir du cahier des charges multi-scénarios ci-dessous, fournis le guide de paramétrage exact dans Make :`,
+      `1. Vérifie la cohérence entre les tables/mappings et les scénarios.`,
+      `2. Pour chaque scénario et module, indique les champs exacts à remplir, les filtres (opérateurs Make) et les formules prêtes à copier.`,
+      `3. Donne la configuration des Error Handlers et une checklist de test Run once.`,
+      "", "---", "", buildSpecMarkdown()
+    ].join("\n");
+  }
+
+  function updateExport() {
+    if (!scenariosList.length) return;
+    const out = document.getElementById('exportOutput');
+    if (currentExportMode === 'prompt') out.textContent = buildAiPromptMarkdown();
+    else if (currentExportMode === 'blueprint') out.textContent = JSON.stringify(buildBlueprintJsonObject(scenariosList[activeScenarioIdx]), null, 2);
+    else out.textContent = buildSpecMarkdown();
+  }
+
+  function copyText(txt, msg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => showToast(msg)).catch(() => fallbackCopy(txt, msg));
+    } else fallbackCopy(txt, msg);
+  }
+  function fallbackCopy(txt, msg) {
+    const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); showToast(msg);
+  }
+  function copySpecOnly() { switchExportView('spec'); copyText(buildSpecMarkdown(), "✅ Cahier des charges copié !"); }
+  function copyAiPrompt() { switchExportView('prompt'); copyText(buildAiPromptMarkdown(), "🤖 Prompt IA complet copié !"); }
+  function downloadBlueprintJson() {
+    const sc = scenariosList[activeScenarioIdx];
+    if (!sc) return;
+    const blob = new Blob([JSON.stringify(buildBlueprintJsonObject(sc), null, 2)], { type: "application/json;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `Blueprint_Make_Scenario_${sc.code}.json`;
+    a.click();
+    showToast(`⬇️ Blueprint JSON du scénario ${sc.code} téléchargé !`);
+  }
+
+  // ==========================================
+  // TAB 2 & TAB 3
+  // ==========================================
+  function generateNaming() {
+    const f = document.getElementById('nmFolder').value || "Client";
+    const o = document.getElementById('nmOrder').value || "01";
+    const s = document.getElementById('nmSource').value || "Source";
+    const t = document.getElementById('nmTarget').value || "Cible";
+    const tb = document.getElementById('nmTable').value || "Table";
+    const c = document.getElementById('nmCrit').value || "Critère";
+    document.getElementById('namingOutput').textContent = `📁 DOSSIER : ${f}\n📄 SCÉNARIO : ${o} - ${s} vers ${t} - Gestion [${tb}]\n\n🧩 NŒUDS :\n • Trigger   : Trigger - ${s}\n • Recherche : Recherche - ${t} - Table [${tb}] (${c})\n • Création  : Création - ${t} - Table [${tb}]\n • MAJ       : MAJ - ${t} - Table [${tb}] (${c})`;
+  }
+
+  function getSavedDocUrl() { return localStorage.getItem('make_architect_doc_url') || DEFAULT_MAKE_DOC_URL; }
+  function saveDocUrl() { localStorage.setItem('make_architect_doc_url', document.getElementById('makeDocUrlInput').value.trim() || DEFAULT_MAKE_DOC_URL); showToast("🔗 URL enregistrée"); }
+  function openDocUrl() { window.open(getSavedDocUrl(), '_blank', 'noopener,noreferrer'); }
+  function askPresetQuestion(q) { document.getElementById('makeQuestionInput').value = q; answerMakeQuestion(); }
+
+  const kb = [
+    { kw: ['webhook','instant','polling'], t: "Instant Webhook vs Polling", a: "Un Instant Trigger (Webhook) s'exécute uniquement quand une donnée arrive (0 crédit au repos). Un Polling Trigger consomme 1 crédit à chaque vérification planifiée." },
+    { kw: ['iterator','aggregator'], t: "Iterator & Aggregator", a: "L'Iterator découpe un tableau en bundles individuels. L'Aggregator regroupe ces bundles en un seul avant l'envoi final (sélectionnez toujours le Source Module exact)." },
+    { kw: ['error','break','resume','ignore','rollback','commit'], t: "Error Handlers Make", a: "Break = met en attente + retry auto ; Resume = valeur de repli et continue ; Ignore = saute le bundle en erreur ; Rollback = annule transactions ACID ; Commit = valide avant arrêt." },
+    { kw: ['date','parsedate','formatdate'], t: "Formules Dates", a: "parseDate(\"15/12/2026\"; \"DD/MM/YYYY\"; \"Europe/Paris\") convertit un texte en date. formatDate(1.date; \"YYYY-MM-DD\") formate une date." },
+    { kw: ['429','rate limit','sleep'], t: "Erreur 429 & Rate Limits", a: "Ajoutez un module Tools > Sleep (1 à 2s) dans la boucle ou un Error Handler Break pour espacer les requêtes API." },
+    { kw: ['data store','sequential'], t: "Data Store & Sequential Processing", a: "Data Store mémorise les IDs traités. Sequential Processing garantit l'exécution stricte l'une après l'autre." },
+    { kw: ['crédit','credit','opération','operation'], t: "Crédits & Opérations", a: "1 action = 1 crédit. Les filtres et routeurs coûtent 0 crédit. Un Aggregator coûte 1 crédit quel que soit le nombre de lignes." },
+    { kw: ['map','get','ifempty'], t: "map(), get() et ifempty()", a: "ifempty(1.tel; \"Non renseigné\") évite les vides. map(tableau; clé; filtre; valeur) extrait une propriété d'un tableau." }
+  ];
+
+  function answerMakeQuestion() {
+    const q = document.getElementById('makeQuestionInput').value.trim();
+    if (!q) return;
+    const base = getSavedDocUrl().replace(/\/+$/, '');
+    const lq = q.toLowerCase();
+    const hit = kb.find(x => x.kw.some(k => lq.includes(k)));
+    const box = document.getElementById('qaAnswerBox');
+    box.style.display = 'block';
+    box.innerHTML = hit
+      ? `<strong>📘 ${hit.t}</strong><p style="margin:0.4rem 0;">${hit.a}</p><a href="${base}/search?q=${encodeURIComponent(q)}" target="_blank">🔍 Rechercher sur ${base} ↗</a>`
+      : `<strong>🔎 Recherche ciblée</strong><p style="margin:0.4rem 0;">Aucune fiche rapide trouvée. <a href="${base}/search?q=${encodeURIComponent(q)}" target="_blank">Rechercher « ${escapeHtml(q)} » sur ${base} ↗</a> ou cliquez sur « Copier prompt IA ».</p>`;
+  }
+
+  function copyDocSearchPrompt() {
+    const q = document.getElementById('makeQuestionInput').value.trim() || "[Question Make]";
+    copyText(`D'après la documentation officielle Make (${getSavedDocUrl()}), réponds précisément à : ${q}`, "🤖 Prompt doc copié !");
+  }
+
+  // INIT
+  document.getElementById('makeDocUrlInput').value = getSavedDocUrl();
+  generateNaming();
+  restoreProjectOnLoad();
+</script>
+</body>
+</html>
