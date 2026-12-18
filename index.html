@@ -1,0 +1,3858 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Make Architect V12 — Multi-Projets, Router Réel, Mermaid & Guide Pas à Pas</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%236D00CC'/%3E%3Cpath d='M9.2 28.5L13.6 11.5H17.4L13.0 28.5H9.2Z' fill='%23ffffff'/%3E%3Cpath d='M16.8 28.5L21.2 11.5H25.0L20.6 28.5H16.8Z' fill='%23e9d5ff'/%3E%3Crect x='26.2' y='11.5' width='3.8' height='17' rx='0.6' fill='%23f472b6'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --primary: #6366f1;
+    --primary-dark: #4f46e5;
+    --primary-light: #eef2ff;
+    --accent: #0ea5e9;
+    --accent-dark: #0284c7;
+    --success: #10b981;
+    --success-bg: #ecfdf5;
+    --success-text: #065f46;
+    --warning: #f59e0b;
+    --warning-bg: #fffbeb;
+    --warning-text: #92400e;
+    --danger: #ef4444;
+    --danger-bg: #fef2f2;
+    --danger-text: #991b1b;
+    --branch-a: #0284c7;
+    --branch-b: #7c3aed;
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --border: #e2e8f0;
+    --dark-code: #0f172a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(135deg, #312e81 0%, #4f46e5 100%);
+    color: white;
+    padding: 1.35rem 1.5rem;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.1);
+  }
+  .container {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 1rem;
+  }
+  header h1 {
+    margin: 0 0 0.25rem 0;
+    font-size: 1.46rem;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+  header p {
+    margin: 0;
+    color: #e0e7ff;
+    font-size: 0.89rem;
+  }
+
+  /* MULTI-PROJECT TOOLBAR */
+  .project-toolbar {
+    background: #1e1b4b;
+    color: #e0e7ff;
+    padding: 0.6rem 1rem;
+    font-size: 0.82rem;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .project-toolbar-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    padding: 0 0.5rem;
+  }
+  .project-toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+  }
+  .project-select {
+    width: auto !important;
+    min-width: 190px;
+    max-width: 280px;
+    padding: 0.3rem 0.55rem !important;
+    font-size: 0.8rem !important;
+    background: rgba(255,255,255,0.14);
+    color: #ffffff;
+    border: 1px solid rgba(255,255,255,0.28) !important;
+    border-radius: 5px !important;
+  }
+  .project-select option {
+    background: #1e1b4b;
+    color: #ffffff;
+  }
+  .save-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    background: rgba(16, 185, 129, 0.22);
+    color: #6ee7b7;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+  .toolbar-btn {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: #ffffff;
+    padding: 0.28rem 0.62rem;
+    border-radius: 5px;
+    font-size: 0.77rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .toolbar-btn:hover { background: rgba(255,255,255,0.24); }
+  .toolbar-btn.danger { border-color: #fca5a5; color: #fecaca; }
+  .toolbar-btn.danger:hover { background: rgba(239, 68, 68, 0.35); }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 0.45rem;
+    margin: 1.05rem 0 1rem 0;
+    border-bottom: 2px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: none;
+    border: none;
+    padding: 0.68rem 1.05rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: all 0.2s;
+  }
+  .tab-btn:hover { color: var(--primary-dark); }
+  .tab-btn.active {
+    color: var(--primary-dark);
+    border-bottom-color: var(--primary-dark);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* STEP PROGRESS */
+  .step-progress {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.6rem;
+    margin-bottom: 1.15rem;
+  }
+  @media (max-width: 780px) {
+    .step-progress { grid-template-columns: repeat(2, 1fr); }
+  }
+  .step-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.6rem 0.78rem;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.15s;
+  }
+  .step-pill:hover { border-color: var(--primary); color: var(--primary-dark); }
+  .step-pill.active {
+    background: var(--primary-light);
+    border-color: var(--primary-dark);
+    color: #1e1b4b;
+  }
+  .step-pill.locked { opacity: 0.62; }
+  .step-num {
+    width: 23px;
+    height: 23px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    color: #475569;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.76rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .step-pill.active .step-num {
+    background: var(--primary-dark);
+    color: #ffffff;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.35rem;
+    margin-bottom: 1.2rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .card h2 {
+    margin-top: 0;
+    font-size: 1.13rem;
+    color: #1e1b4b;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 0.32rem;
+    font-size: 0.87rem;
+  }
+  textarea, input[type="text"], input[type="number"], input[type="url"], select {
+    width: 100%;
+    padding: 0.58rem 0.75rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    transition: border-color 0.2s;
+  }
+  textarea:focus, input:focus, select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.14);
+  }
+  .checkbox-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    font-weight: 500;
+    font-size: 0.82rem;
+    cursor: pointer;
+    margin: 0;
+    color: #334155;
+  }
+  .checkbox-inline input[type="checkbox"] {
+    width: auto;
+    margin: 0;
+    accent-color: var(--primary-dark);
+    cursor: pointer;
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 0.55rem;
+    margin-top: 0.9rem;
+    flex-wrap: wrap;
+  }
+  button.btn {
+    padding: 0.56rem 1.02rem;
+    border-radius: 7px;
+    font-weight: 600;
+    font-size: 0.87rem;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.15s;
+  }
+  .btn-sm {
+    padding: 0.32rem 0.62rem !important;
+    font-size: 0.77rem !important;
+    border-radius: 5px !important;
+  }
+  .btn-primary { background-color: var(--primary-dark); color: white; }
+  .btn-primary:hover { background-color: #4338ca; }
+  .btn-ai {
+    background: linear-gradient(135deg, #0284c7 0%, #4f46e5 100%);
+    color: white;
+    box-shadow: 0 2px 6px rgba(79, 70, 229, 0.2);
+  }
+  .btn-ai:hover { opacity: 0.92; }
+  .btn-mermaid {
+    background: #0f766e;
+    color: white;
+  }
+  .btn-mermaid:hover { background: #0d9488; }
+  .btn-secondary { background-color: white; border-color: #cbd5e1; color: var(--text); }
+  .btn-secondary:hover { background-color: #f1f5f9; }
+  .btn-ghost { background-color: var(--primary-light); color: var(--primary-dark); }
+  .btn-ghost:hover { background-color: #e0e7ff; }
+  .btn-danger-sm {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fecaca;
+    padding: 0.24rem 0.52rem;
+    border-radius: 5px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-danger-sm:hover { background: #fecaca; }
+
+  /* GUIDANCE */
+  .input-guidance-box {
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-left: 4px solid #0284c7;
+    border-radius: 8px;
+    padding: 0.85rem 1.05rem;
+    margin-bottom: 0.85rem;
+    font-size: 0.85rem;
+    color: #0c4a6e;
+  }
+  .guidance-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.5rem;
+    margin-top: 0.45rem;
+  }
+  .guidance-item {
+    background: #ffffff;
+    border: 1px solid #e0f2fe;
+    border-radius: 6px;
+    padding: 0.45rem 0.65rem;
+    font-size: 0.8rem;
+  }
+  .guidance-item span.g-badge { display: inline-block; font-weight: 700; color: #0284c7; }
+
+  /* ATTACHMENTS */
+  .attachments-box {
+    margin-top: 1rem;
+    padding: 0.95rem;
+    background: #f8fafc;
+    border: 1px dashed #94a3b8;
+    border-radius: 8px;
+  }
+  .attachments-controls {
+    display: grid;
+    grid-template-columns: 240px 1fr auto;
+    gap: 0.55rem;
+    align-items: center;
+    margin-top: 0.5rem;
+  }
+  @media (max-width: 720px) { .attachments-controls { grid-template-columns: 1fr; } }
+  .attachment-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+    gap: 0.65rem;
+    margin-top: 0.75rem;
+  }
+  .attachment-item {
+    background: white;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 0.62rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .attachment-type-tag {
+    font-size: 0.71rem;
+    font-weight: 700;
+    background: #e0e7ff;
+    color: #3730a3;
+    padding: 0.12rem 0.45rem;
+    border-radius: 4px;
+  }
+  .attachment-preview-img {
+    max-height: 85px;
+    width: 100%;
+    object-fit: cover;
+    border-radius: 4px;
+    border: 1px solid #e2e8f0;
+  }
+  .attachment-preview-text {
+    font-size: 0.73rem;
+    color: #475569;
+    background: #f1f5f9;
+    padding: 0.35rem;
+    border-radius: 4px;
+    max-height: 58px;
+    overflow: hidden;
+    font-family: monospace;
+  }
+  .att-notice {
+    font-size: 0.73rem;
+    padding: 0.28rem 0.45rem;
+    border-radius: 4px;
+    background: #fef3c7;
+    color: #92400e;
+  }
+  .att-notice.info {
+    background: #e0f2fe;
+    color: #075985;
+  }
+
+  /* PROPOSALS GRID */
+  .scenarios-bar-card {
+    background: #eef2ff;
+    border: 1px solid #c7d2fe;
+    border-radius: 10px;
+    padding: 1.1rem 1.35rem;
+    margin-bottom: 1.2rem;
+  }
+  .proposals-overview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(295px, 1fr));
+    gap: 0.8rem;
+    margin: 0.75rem 0;
+  }
+  .proposal-card {
+    background: #ffffff;
+    border: 2px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 0.85rem 0.95rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 0.42rem;
+  }
+  .proposal-card:hover { border-color: var(--primary); transform: translateY(-1px); }
+  .proposal-card.active {
+    border-color: var(--primary-dark);
+    background: linear-gradient(to bottom right, #ffffff, #eef2ff);
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.16);
+  }
+  .proposal-num-badge {
+    background: var(--primary-dark);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.73rem;
+    padding: 0.18rem 0.52rem;
+    border-radius: 4px;
+  }
+  .proposal-source-tag {
+    font-size: 0.71rem;
+    font-weight: 600;
+    padding: 0.14rem 0.48rem;
+    border-radius: 999px;
+    background: #e0f2fe;
+    color: #0369a1;
+  }
+  .proposal-source-tag.from-doc { background: #fef3c7; color: #92400e; }
+  .proposal-excerpt {
+    font-size: 0.78rem;
+    color: #475569;
+    font-style: italic;
+    border-left: 3px solid #a5b4fc;
+    padding-left: 0.45rem;
+    margin: 0;
+  }
+
+  /* SCENARIO SETTINGS BOX */
+  .settings-toggle-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 0.55rem;
+    margin-top: 0.85rem;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.7rem 0.85rem;
+  }
+  .settings-toggle-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+  }
+  .settings-toggle-item small {
+    font-size: 0.74rem;
+    color: var(--text-muted);
+    margin-left: 1.4rem;
+  }
+
+  /* CREDITS ESTIMATOR BANNER */
+  .credits-estimator-box {
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    border-left: 4px solid #10b981;
+    border-radius: 8px;
+    padding: 0.85rem 1.05rem;
+    margin-top: 0.9rem;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.7rem;
+    align-items: center;
+  }
+  .credits-kpi-label { font-size: 0.75rem; color: #065f46; font-weight: 600; }
+  .credits-kpi-value { font-size: 1.13rem; font-weight: 800; color: #047857; }
+  .credits-warnings-list {
+    grid-column: 1 / -1;
+    display: none;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+  .credits-alert-item {
+    font-size: 0.79rem;
+    color: #92400e;
+    background: #fef3c7;
+    padding: 0.32rem 0.62rem;
+    border-radius: 5px;
+    border-left: 3px solid #f59e0b;
+  }
+
+  /* VISUAL MAKE SVG CANVAS */
+  .visual-canvas-wrap {
+    background-color: #f8f9fa;
+    background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+    background-size: 18px 18px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 1.15rem 0.65rem;
+    overflow-x: auto;
+    text-align: center;
+  }
+  .visual-canvas-wrap svg { max-width: none; height: auto; display: inline-block; }
+  .diagram-legend {
+    display: flex;
+    gap: 0.9rem;
+    flex-wrap: wrap;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    margin-top: 0.55rem;
+  }
+
+  /* NODE EDITOR CARDS */
+  .add-node-bar {
+    background: #f1f5f9;
+    border: 1px dashed #94a3b8;
+    border-radius: 8px;
+    padding: 0.8rem;
+    margin-bottom: 0.9rem;
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 140px auto;
+    gap: 0.55rem;
+    align-items: end;
+  }
+  @media (max-width: 860px) { .add-node-bar { grid-template-columns: 1fr; } }
+  .flow-container { display: flex; flex-direction: column; gap: 0.65rem; }
+  .node-card {
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #4f46e5;
+    border-radius: 8px;
+    background: white;
+    overflow: hidden;
+  }
+  .node-card.branch-a { border-left-color: var(--branch-a); }
+  .node-card.branch-b { border-left-color: var(--branch-b); }
+  .node-top {
+    background: #f1f5f9;
+    padding: 0.55rem 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #e2e8f0;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .node-title-group { display: flex; flex-direction: column; gap: 0.18rem; }
+  .node-title { font-weight: 700; color: #1e1b4b; font-size: 0.94rem; }
+  .node-en-module {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.77rem;
+    background: #e0e7ff;
+    color: #312e81;
+    padding: 0.14rem 0.5rem;
+    border-radius: 4px;
+    width: fit-content;
+    font-weight: 600;
+  }
+  .node-controls { display: flex; align-items: center; gap: 0.35rem; flex-wrap: wrap; }
+  .node-badge {
+    background: var(--primary-dark);
+    color: white;
+    font-size: 0.69rem;
+    font-weight: 700;
+    padding: 0.2rem 0.48rem;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+  .branch-tag {
+    font-size: 0.69rem;
+    font-weight: 700;
+    padding: 0.18rem 0.45rem;
+    border-radius: 4px;
+    color: #fff;
+  }
+  .branch-tag.a { background: var(--branch-a); }
+  .branch-tag.b { background: var(--branch-b); }
+  .node-body { padding: 0.85rem 0.95rem; }
+  .node-questions {
+    background: #fffbeb;
+    border: 1px dashed #f59e0b;
+    border-radius: 6px;
+    padding: 0.7rem 0.85rem;
+    margin-top: 0.6rem;
+    font-size: 0.86rem;
+  }
+  .node-questions strong { color: #92400e; display: block; margin-bottom: 0.25rem; }
+  .node-questions ul { margin: 0 0 0.55rem 0; padding-left: 1.15rem; color: #78350f; }
+  .node-answer-input {
+    width: 100%;
+    padding: 0.48rem 0.62rem;
+    border: 1px solid #fcd34d;
+    border-radius: 5px;
+    background: #ffffff;
+    font-size: 0.85rem;
+  }
+
+  /* MAPPING TABLE */
+  .mapping-box {
+    margin-top: 0.65rem;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    padding: 0.65rem 0.8rem;
+  }
+  .mapping-table { width: 100%; border-collapse: collapse; margin-top: 0.4rem; font-size: 0.8rem; }
+  .mapping-table th { text-align: left; color: #475569; font-weight: 600; padding: 0.25rem 0.35rem; border-bottom: 1px solid #cbd5e1; }
+  .mapping-table td { padding: 0.25rem 0.25rem; }
+  .mapping-table input { padding: 0.3rem 0.45rem; font-size: 0.8rem; }
+
+  .arrow-connector { text-align: center; color: var(--primary-dark); font-weight: bold; font-size: 0.81rem; }
+  .filter-pill {
+    display: inline-block;
+    background: #e0e7ff;
+    color: #3730a3;
+    border: 1px solid #a5b4fc;
+    padding: 0.18rem 0.62rem;
+    border-radius: 999px;
+    font-size: 0.77rem;
+  }
+  .filter-pill.a { background: #e0f2fe; color: #075985; border-color: #7dd3fc; }
+  .filter-pill.b { background: #f3e8ff; color: #5b21b6; border-color: #c4b5fd; }
+
+  .alert { padding: 0.92rem 1.12rem; border-radius: 8px; margin-top: 1rem; border-left: 4px solid; }
+  .alert-warning { background-color: var(--warning-bg); border-color: var(--warning); color: var(--warning-text); }
+  .alert-success { background-color: var(--success-bg); border-color: var(--success); color: var(--success-text); }
+  .alert h3 { margin: 0 0 0.4rem 0; font-size: 0.98rem; }
+  .alert ul { margin: 0.35rem 0 0 0; padding-left: 1.2rem; }
+  .clarify-box {
+    margin-top: 0.75rem;
+    padding-top: 0.65rem;
+    border-top: 1px dashed rgba(146, 64, 14, 0.35);
+  }
+  .alert-success .clarify-box { border-top-color: #6ee7b7; }
+  .clarify-box textarea { background: #ffffff; margin-top: 0.25rem; font-size: 0.86rem; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.85rem; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.8rem; }
+  .field-box { background: #f8fafc; padding: 0.75rem; border-radius: 7px; border: 1px solid var(--border); }
+
+  .view-toggle { display: flex; gap: 0.4rem; margin-bottom: 0.7rem; flex-wrap: wrap; }
+  .view-pill {
+    padding: 0.35rem 0.78rem;
+    border-radius: 6px;
+    font-size: 0.81rem;
+    font-weight: 600;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .view-pill.active { background: #e0e7ff; color: #312e81; border-color: #a5b4fc; }
+  .export-options-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-bottom: 0.65rem;
+    background: #f8fafc;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+  pre.export-box {
+    background: var(--dark-code);
+    color: #f8fafc;
+    padding: 1rem;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    margin: 0;
+  }
+  .badge-pill {
+    font-size: 0.74rem;
+    padding: 0.18rem 0.58rem;
+    border-radius: 999px;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-weight: 600;
+  }
+  .doc-tag {
+    font-size: 0.76rem;
+    color: #4338ca;
+    background: #eef2ff;
+    padding: 0.12rem 0.45rem;
+    border-radius: 4px;
+    font-family: monospace;
+  }
+
+  /* TAB 3 Q&A */
+  .doc-url-bar {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    gap: 0.5rem;
+    align-items: center;
+    background: #eef2ff;
+    padding: 0.8rem;
+    border-radius: 8px;
+    border: 1px solid #c7d2fe;
+    margin-bottom: 0.9rem;
+  }
+  @media (max-width: 780px) { .doc-url-bar { grid-template-columns: 1fr; } }
+  .qa-answer-box {
+    margin-top: 0.9rem;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid var(--primary-dark);
+    border-radius: 8px;
+    padding: 0.95rem 1.15rem;
+    display: none;
+  }
+  .qa-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.6rem; }
+  .qa-chip {
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+    padding: 0.28rem 0.62rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+  .qa-chip:hover { background: #e0e7ff; border-color: #a5b4fc; color: #312e81; }
+  .formula-row {
+    margin: 0.5rem 0;
+    display: flex;
+    gap: 0.45rem;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .formula-code {
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 0.35rem 0.6rem;
+    border-radius: 5px;
+    font-size: 0.79rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    word-break: break-all;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 1.25rem;
+    right: 1.25rem;
+    background: #0f172a;
+    color: #f8fafc;
+    padding: 0.72rem 1.1rem;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.28);
+    z-index: 9999;
+    display: none;
+  }
+  .ai-loop-panel { margin-top: 1rem; border: 1px solid #c7d2fe; border-radius: 10px; background: #f5f3ff; padding: 0.7rem 1rem; }
+  .ai-loop-panel > summary { cursor: pointer; font-weight: 700; color: #3730a3; font-size: 0.92rem; }
+  .ai-loop-panel .ai-loop-help { font-size: 0.82rem; color: var(--text-muted); margin: 0.6rem 0; }
+  .ai-loop-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; margin-top: 0.6rem; }
+  .ai-loop-actions select { width: auto; max-width: 100%; }
+  .ai-report { margin-top: 0.8rem; padding: 0.75rem 1rem; border-radius: 8px; border-left: 4px solid; font-size: 0.86rem; }
+  .ai-report ul { margin: 0.4rem 0 0 1.1rem; padding: 0; }
+  .ai-report.ok { background: var(--success-bg); border-color: var(--success); color: var(--success-text); }
+  .ai-report.warn { background: var(--warning-bg); border-color: var(--warning); color: var(--warning-text); }
+  .ai-report.err { background: var(--danger-bg); border-color: var(--danger); color: var(--danger-text); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container">
+    <h1><svg width="32" height="32" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Logo Make" style="flex-shrink:0;">
+      <rect width="40" height="40" rx="9" fill="#ffffff"/>
+      <path d="M9.2 28.5L13.6 11.5H17.4L13.0 28.5H9.2Z" fill="#6D00CC"/>
+      <path d="M16.8 28.5L21.2 11.5H25.0L20.6 28.5H16.8Z" fill="#9B00E8"/>
+      <rect x="26.2" y="11.5" width="3.8" height="17" rx="0.6" fill="#FF00B8"/>
+    </svg><span>Make Architect V12 — Multi-Projets, Router Réel &amp; Export Mermaid</span></h1>
+    <p>Cadrage pas à pas hors-ligne : gestion multi-clients, branches de Router synchronisées, diagrammes SVG/PNG/Mermaid, prompt IA détaillé et fiches officielles Make.</p>
+  </div>
+</header>
+
+<!-- MULTI-PROJECT & PERSISTENCE TOOLBAR -->
+<div class="project-toolbar">
+  <div class="project-toolbar-inner">
+    <div class="project-toolbar-group">
+      <strong style="color:#c7d2fe;">📁 Projet :</strong>
+      <select id="projectSelector" class="project-select" onchange="switchProject(this.value)"></select>
+      <button type="button" class="toolbar-btn" onclick="createNewProject()">+ Nouveau</button>
+      <button type="button" class="toolbar-btn" onclick="duplicateCurrentProject()">Dupliquer</button>
+      <button type="button" class="toolbar-btn danger" onclick="deleteCurrentProject()">Suppr.</button>
+    </div>
+    <div class="project-toolbar-group">
+      <span class="save-status">💾 Auto</span>
+      <span id="lastSavedTime" style="opacity:0.88;">Prêt</span>
+      <button type="button" class="toolbar-btn" onclick="exportProjectJson()">⬇ Export .json</button>
+      <button type="button" class="toolbar-btn" onclick="document.getElementById('importProjectInput').click()">⬆ Import .json</button>
+      <input type="file" id="importProjectInput" accept=".json" style="display:none;" onchange="importProjectJson(event)">
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('tab-analyzer', this)">1. Parcours Pas à Pas (Scénarios &amp; Exports)</button>
+    <button class="tab-btn" onclick="switchTab('tab-naming', this)">2. Nomenclature &amp; Bonnes Pratiques Make</button>
+    <button class="tab-btn" onclick="switchTab('tab-checklist', this)">3. Référentiel Officiel Make &amp; Questions Libres</button>
+  </div>
+
+  <!-- TAB 1: STEP-BY-STEP PRACTICAL WORKFLOW -->
+  <div id="tab-analyzer" class="tab-panel active">
+    <div class="step-progress">
+      <a class="step-pill active" id="stepPill1" href="#step1Card" onclick="return goToStep(1, 'step1Card', event)"><span class="step-num">1</span> Besoin &amp; Pièces jointes</a>
+      <a class="step-pill locked" id="stepPill2" href="#multiScenarioBar" onclick="return goToStep(2, 'multiScenarioBar', event)"><span class="step-num">2</span> Scénarios &amp; Crédits</a>
+      <a class="step-pill locked" id="stepPill3" href="#schemaCard" onclick="return goToStep(3, 'schemaCard', event)"><span class="step-num">3</span> Nœuds, Branches &amp; Mapping</a>
+      <a class="step-pill locked" id="stepPill4" href="#exportCard" onclick="return goToStep(4, 'exportCard', event)"><span class="step-num">4</span> Exports, Mermaid &amp; JSON</a>
+    </div>
+
+    <!-- STEP 1: INPUT & ATTACHMENTS -->
+    <div id="step1Card" class="card">
+      <h2>
+        <span>Étape 1 — Décrire le besoin &amp; joindre les documents de référence</span>
+        <span class="badge-pill">Auto-détection multi-scénarios</span>
+      </h2>
+
+      <div class="input-guidance-box">
+        <strong>🎯 Ce qu'il faut préciser pour un découpage fiable (dans l'énoncé ou la Note de cadrage jointe) :</strong>
+        <div class="guidance-grid">
+          <div class="guidance-item"><span class="g-badge">1. Déclencheurs</span><br>Formulaire soumis, webhook reçu, ligne ajoutée ou planification (ex. <em>tous les lundis à 8h</em>, <em>chaque mois</em>).</div>
+          <div class="guidance-item"><span class="g-badge">2. Outils &amp; Tables</span><br>Applications exactes (Tally, Airtable, Notion, HubSpot, Stripe, Slack, Gmail…) et <strong>noms exacts des tables</strong>.</div>
+          <div class="guidance-item"><span class="g-badge">3. Règles &amp; Clé unique</span><br>Filtres (ex. <em>Statut = Validé</em>), clé de dédoublonnage (Email, ID) et logique créer / mettre à jour.</div>
+          <div class="guidance-item"><span class="g-badge">4. Sortie finale</span><br>Notification Slack/e-mail, PDF, archivage… Séparez chaque flux indépendant par un numéro ou une ligne.</div>
+        </div>
+      </div>
+
+      <label for="scenarioInput">Énoncé des automatisations souhaitées :</label>
+      <textarea id="scenarioInput" rows="5" oninput="autoSaveProject()" placeholder="1. Quand un formulaire Tally est soumis, vérifier si le client existe dans Airtable (table Contacts) via son e-mail : le mettre à jour s'il existe, sinon le créer et créer ses lignes dans la table Commandes.&#10;2. Tous les mardis matin à 8h, rechercher dans Airtable (table Factures) les factures en attente et envoyer un récapitulatif sur Slack."></textarea>
+
+      <div class="attachments-box">
+        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">
+          <strong style="font-size:0.9rem; color:#1e1b4b;">📎 Pièces jointes de référence (<span id="attCount">0</span>/5)</strong>
+          <span style="font-size:0.78rem; color:var(--text-muted);">Cochez « Analyser pour détecter des flux » uniquement sur les documents décrivant des automatisations (pas sur un ERD ou CSV brut).</span>
+        </div>
+        <div class="attachments-controls">
+          <select id="attachmentType">
+            <option value="Note de cadrage (Périmètre & Besoins)">Note de cadrage (Périmètre &amp; Besoins)</option>
+            <option value="Schéma ERD (Modèle de données)">Schéma ERD (Modèle de données)</option>
+            <option value="BPMN To-Be (Processus cible)">BPMN To-Be (Processus cible)</option>
+            <option value="Architecture Globale">Architecture Globale</option>
+            <option value="User Stories / Règles métier">User Stories / Règles métier</option>
+            <option value="Exemple Payload JSON / Tableur">Exemple Payload JSON / Tableur</option>
+          </select>
+          <input type="file" id="attachmentFileInput" accept=".png,.jpg,.jpeg,.webp,.svg,.pdf,.md,.txt,.json,.csv,.xml,.bpmn">
+          <button type="button" class="btn btn-ghost" onclick="addAttachment()">+ Joindre</button>
+        </div>
+        <div id="attachmentList" class="attachment-list"></div>
+      </div>
+
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="analyzeScenario()">⚡ Analyser &amp; Générer le pas à pas</button>
+        <button class="btn btn-ghost" onclick="loadExample('multi')">Exemple multi-scénarios (3 flux)</button>
+        <button class="btn btn-ghost" onclick="loadExample('single')">Exemple unique détaillé</button>
+        <button class="btn btn-secondary" onclick="loadExample('vague')">Exemple trop vague</button>
+      </div>
+
+      <details id="aiLoopPanel" class="ai-loop-panel">
+        <summary>🤖 Boucle IA — faire structurer le besoin par une IA, puis importer sa réponse JSON</summary>
+        <p class="ai-loop-help">1. Copiez le prompt (énoncé, pièces jointes lisibles et, s'il y en a, scénarios actuels inclus). 2. Collez-le dans Claude ou une autre IA. 3. Collez sa réponse ci-dessous : seul le bloc JSON est utilisé, le texte autour est ignoré.</p>
+        <div class="btn-group"><button type="button" class="btn btn-ai" onclick="copyAiJsonPrompt()">🔁 Copier le prompt de structuration (JSON)</button></div>
+        <label for="aiImportInput">Réponse JSON de l'IA :</label>
+        <textarea id="aiImportInput" rows="7" spellcheck="false" placeholder='{ "scenarios": [ { "customTitle": "...", "nodes": [ ... ] } ] }'></textarea>
+        <div class="ai-loop-actions">
+          <select id="aiImportMode" aria-label="Mode d'import">
+            <option value="replace">Remplacer les scénarios du projet</option>
+            <option value="append">Ajouter aux scénarios existants</option>
+          </select>
+          <button type="button" class="btn btn-primary" onclick="importAiResponse()">✅ Valider &amp; importer</button>
+          <button type="button" class="btn btn-secondary" onclick="resetAiImportUI()">Vider</button>
+        </div>
+        <div id="aiImportReport" style="display:none;"></div>
+      </details>
+
+      <div id="auditSection" style="display:none;"></div>
+    </div>
+
+    <!-- STEP 2: MULTI-SCENARIO CARDS & PARAMETERS / CREDITS -->
+    <div id="multiScenarioBar" class="scenarios-bar-card" style="display:none;">
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.6rem; align-items:center;">
+        <div>
+          <h2 style="margin:0; font-size:1.08rem; color:#1e1b4b;">Étape 2 — Propositions d'automatisations : <span id="scenarioTotalCount">1</span></h2>
+          <p style="margin:0.15rem 0 0 0; font-size:0.82rem; color:#3730a3;">Cliquez sur une carte pour configurer ses paramètres, ses nœuds, ses branches de Router et ses exports.</p>
+        </div>
+        <div style="display:flex; gap:0.5rem;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="addManualScenario()">+ Ajouter un scénario</button>
+          <button type="button" id="btnRemoveScenario" class="btn-danger-sm" style="display:none;" onclick="removeActiveScenario()">Supprimer ce scénario</button>
+        </div>
+      </div>
+      <div id="scenarioPillsRow" class="proposals-overview-grid"></div>
+
+      <div class="grid-2" style="margin-top:0.7rem; border-top:1px dashed #a5b4fc; padding-top:0.7rem;">
+        <div>
+          <label for="projectName">Dossier / Nom du projet global</label>
+          <input type="text" id="projectName" placeholder="Ex : Client_Alpha - Système_CRM" oninput="handleProjectNameChange(this.value)">
+        </div>
+        <div>
+          <label for="interScenarioRelation">Relation entre les scénarios</label>
+          <select id="interScenarioRelation" onchange="autoSaveProject(); updateExport();">
+            <option value="100% indépendants (Déclencheurs autonomes)">100% indépendants (Déclencheurs autonomes)</option>
+            <option value="Chaînés via base de données (Statut déclencheur)">Chaînés via base de données (Statut déclencheur)</option>
+            <option value="Chaînés par webhook interne (HTTP Make a request)">Chaînés par webhook interne (HTTP Make a request)</option>
+            <option value="Mixte (Indépendants + chaînés)">Mixte (Indépendants + chaînés)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div id="generalQuestionsCard" class="card" style="display:none;">
+      <h2>
+        <span>Paramètres, Options avancées &amp; Estimation de crédits — <span id="activeScenBadge">Scénario 01</span></span>
+        <span class="badge-pill">Estimation volontairement haute (+25 %)</span>
+      </h2>
+      <div class="grid-3">
+        <div class="field-box">
+          <label for="scenarioCode">N° d'ordre</label>
+          <input type="text" id="scenarioCode" value="01" oninput="saveActiveScenarioMeta()">
+        </div>
+        <div class="field-box" style="grid-column: span 2;">
+          <label for="scenarioCustomTitle">Titre descriptif dans Make</label>
+          <input type="text" id="scenarioCustomTitle" oninput="saveActiveScenarioMeta()">
+        </div>
+        <div class="field-box">
+          <label for="uniqueKey">Clé d'unicité (Dédoublonnage)</label>
+          <input type="text" id="uniqueKey" placeholder="Ex : Email, ID_Externe" oninput="saveActiveScenarioMeta()">
+        </div>
+        <div class="field-box">
+          <label for="schedulingMode">Mode de déclenchement</label>
+          <select id="schedulingMode" onchange="saveActiveScenarioMeta()">
+            <option value="Instant (Webhook / ACID) — Nouvelles données">Instant (Webhook / ACID)</option>
+            <option value="Polling (Scheduled) — 15 min">Polling (toutes les 15 min)</option>
+            <option value="Polling (Scheduled) — 1 min">Polling (toutes les 1 min)</option>
+            <option value="Scheduled (Cron quotidien / hebdo / mensuel)">Planifié (Cron : jour / semaine / mois)</option>
+          </select>
+        </div>
+        <div class="field-box">
+          <label for="errorPolicy">Error Handler par défaut</label>
+          <select id="errorPolicy" onchange="saveActiveScenarioMeta()">
+            <option value="Break (Incomplete Executions + Retry auto)">Break (Retry auto)</option>
+            <option value="Resume (Valeur de repli & continue)">Resume (Repli &amp; continue)</option>
+            <option value="Ignore (Ignore le bundle & continue)">Ignore</option>
+            <option value="Rollback (Annule transactions ACID)">Rollback</option>
+            <option value="Commit (Valide & stoppe)">Commit</option>
+          </select>
+        </div>
+        <div class="field-box">
+          <label for="runsPerDay">Exécutions estimées / jour</label>
+          <input type="number" id="runsPerDay" min="1" value="25" oninput="saveActiveScenarioMeta()">
+        </div>
+        <div class="field-box">
+          <label for="makePlan">Forfait Make cible</label>
+          <select id="makePlan" onchange="saveActiveScenarioMeta()">
+            <option value="Core (10 000 crédits/mois - min 1 min)">Core (10 000 crédits/mois)</option>
+            <option value="Free (1 000 crédits/mois - min 15 min, 2 scénarios actifs max)">Free (1 000 crédits/mois — 2 scénarios actifs max)</option>
+            <option value="Pro (Custom + Logs full-text)">Pro</option>
+            <option value="Teams / Enterprise">Teams / Enterprise</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- SCENARIO SETTINGS CHECKBOXES -->
+      <div class="settings-toggle-grid">
+        <div class="settings-toggle-item">
+          <label class="checkbox-inline"><input type="checkbox" id="optSequential" onchange="saveActiveScenarioMeta()"> <strong>Sequential processing</strong></label>
+          <small>Exécutions strictement les unes après les autres (évite les doublons simultanés).</small>
+        </div>
+        <div class="settings-toggle-item">
+          <label class="checkbox-inline"><input type="checkbox" id="optConfidential" onchange="saveActiveScenarioMeta()"> <strong>Data is confidential (RGPD)</strong></label>
+          <small>Désactive l'enregistrement des données dans l'historique d'exécution.</small>
+        </div>
+        <div class="settings-toggle-item">
+          <label class="checkbox-inline"><input type="checkbox" id="optIncomplete" checked onchange="saveActiveScenarioMeta()"> <strong>Store Incomplete Executions</strong></label>
+          <small>Autorise le stockage et la reprise manuelle/auto après panne API (Break).</small>
+        </div>
+      </div>
+
+      <div class="credits-estimator-box">
+        <div>
+          <div class="credits-kpi-label">Modules actifs (hors Router)</div>
+          <div class="credits-kpi-value" id="kpiModulesCount">0</div>
+        </div>
+        <div>
+          <div class="credits-kpi-label">Crédits / mois (scénario actif)</div>
+          <div class="credits-kpi-value" id="kpiMonthlyOps">0</div>
+        </div>
+        <div>
+          <div class="credits-kpi-label">Total projet (tous scénarios)</div>
+          <div class="credits-kpi-value" id="kpiTotalProjectOps">0</div>
+        </div>
+        <div class="credits-warnings-list" id="creditsWarning"></div>
+      </div>
+      <details class="ai-loop-panel">
+        <summary>⚙️ Limites de forfait utilisées pour les alertes</summary>
+        <p class="ai-loop-help">Valeurs par défaut relevées sur make.com/pricing le 17/12/2026 (Make facture en crédits). À ajuster si Make modifie ses offres. L'estimation reste une approximation : 1 crédit par module actif et par exécution (Router et gestionnaires d'erreurs non comptés), polling compté comme 1 crédit par vérification, marge de +25 %.</p>
+        <div class="ai-loop-actions">
+          <label for="limFreeCredits">Free : crédits/mois</label><input type="number" min="1" id="limFreeCredits" style="width:7rem;">
+          <label for="limFreeMaxActive">scénarios actifs</label><input type="number" min="1" id="limFreeMaxActive" style="width:5rem;">
+          <label for="limFreeMinInterval">intervalle min. (min)</label><input type="number" min="1" id="limFreeMinInterval" style="width:5rem;">
+          <label for="limCoreCredits">Core : crédits/mois</label><input type="number" min="1" id="limCoreCredits" style="width:7rem;">
+        </div>
+        <div class="ai-loop-actions">
+          <button type="button" class="btn btn-primary btn-sm" onclick="savePlanLimits()">Enregistrer</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="resetPlanLimits()">Valeurs par défaut</button>
+        </div>
+      </details>
+    </div>
+
+    <!-- STEP 3: VISUAL DIAGRAM & INTERACTIVE NODE EDITOR -->
+    <div id="visualSchemaCard" class="card" style="display:none;">
+      <h2>
+        <span>⚡ Schéma visuel Make — <span id="visualDiagramTitle">Scénario 01</span></span>
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="downloadDiagramSvg()">⬇ Export SVG</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="downloadDiagramPng()">⬇ Export PNG</button>
+          <button type="button" class="btn btn-mermaid btn-sm" onclick="copyMermaidCode()">📊 Copier Mermaid</button>
+        </div>
+      </h2>
+      <div id="visualCanvasWrap" class="visual-canvas-wrap"></div>
+      <div class="diagram-legend">
+        <span>⚡ Badge éclair = Trigger</span>
+        <span>⛛ Entonnoir = Filtre actif</span>
+        <span style="color:var(--branch-a); font-weight:600;">● Branche A = Existe déjà / MAJ</span>
+        <span style="color:var(--branch-b); font-weight:600;">● Branche B = Nouveau / Création</span>
+      </div>
+    </div>
+
+    <div id="schemaCard" class="card" style="display:none;">
+      <h2>
+        <span>Étape 3 — Éditeur de nœuds interactif, Branches &amp; Mapping Source → Cible</span>
+        <span class="badge-pill" id="scenarioTitlePreview">01 - Flux</span>
+      </h2>
+      <p style="color:var(--text-muted); font-size:0.85rem; margin-top:0;">Tous les nœuds (y compris les branches A et B du Router) sont réels et synchronisés avec le schéma SVG, le diagramme Mermaid et les crédits estimés.</p>
+
+      <div class="add-node-bar">
+        <div>
+          <label for="newNodeModuleSelect">Module Make à ajouter (EN)</label>
+          <select id="newNodeModuleSelect">
+            <optgroup label="Triggers & Planification">
+              <option value="Webhooks > Custom webhook">Webhooks &gt; Custom webhook</option>
+              <option value="Webhooks > Webhook response">Webhooks &gt; Webhook response</option>
+              <option value="Schedule > Every day / week">Schedule &gt; Every day / week</option>
+              <option value="Tally > Watch New Responses">Tally &gt; Watch New Responses</option>
+              <option value="Typeform > Watch Responses">Typeform &gt; Watch Responses</option>
+              <option value="Stripe > Watch Events">Stripe &gt; Watch Events</option>
+              <option value="Shopify > Watch Orders">Shopify &gt; Watch Orders</option>
+            </optgroup>
+            <optgroup label="Flow Control & Outils Make">
+              <option value="Flow Control > Router">Flow Control &gt; Router</option>
+              <option value="Flow Control > Iterator">Flow Control &gt; Iterator</option>
+              <option value="Tools > Set multiple variables">Tools &gt; Set multiple variables</option>
+              <option value="Tools > Sleep">Tools &gt; Sleep (Anti-Rate Limit 429)</option>
+              <option value="Tools > Text parser">Tools &gt; Text parser (Regex)</option>
+              <option value="Tools > Text aggregator">Tools &gt; Text aggregator</option>
+              <option value="Tools > Array aggregator">Tools &gt; Array aggregator</option>
+              <option value="HTTP > Make a request">HTTP &gt; Make a request (API externe)</option>
+              <option value="JSON > Parse JSON">JSON &gt; Parse JSON</option>
+              <option value="Data store > Add/replace a record">Data store &gt; Add/replace a record</option>
+              <option value="Data store > Get a record">Data store &gt; Get a record</option>
+            </optgroup>
+            <optgroup label="Bases de données & CRM">
+              <option value="Airtable > Search Records">Airtable &gt; Search Records</option>
+              <option value="Airtable > Create a Record">Airtable &gt; Create a Record</option>
+              <option value="Airtable > Update a Record">Airtable &gt; Update a Record</option>
+              <option value="Google Sheets > Watch New Rows">Google Sheets &gt; Watch New Rows</option>
+              <option value="Google Sheets > Search Rows">Google Sheets &gt; Search Rows</option>
+              <option value="Google Sheets > Add a Row">Google Sheets &gt; Add a Row</option>
+              <option value="Google Sheets > Update a Row">Google Sheets &gt; Update a Row</option>
+              <option value="Notion > Search Objects">Notion &gt; Search Objects</option>
+              <option value="Notion > Create a Database Item">Notion &gt; Create a Database Item</option>
+              <option value="Notion > Update a Database Item">Notion &gt; Update a Database Item</option>
+              <option value="HubSpot CRM > Search CRM Objects">HubSpot CRM &gt; Search CRM Objects</option>
+              <option value="HubSpot CRM > Create a CRM Object">HubSpot CRM &gt; Create a CRM Object</option>
+              <option value="HubSpot CRM > Update a CRM Object">HubSpot CRM &gt; Update a CRM Object</option>
+              <option value="Softr > Create a User">Softr &gt; Create a User</option>
+              <option value="Softr > Update a User">Softr &gt; Update a User</option>
+            </optgroup>
+            <optgroup label="Documents, IA & Notifications">
+              <option value="Google Docs > Create a Document from a Template">Google Docs &gt; Create a Document from a Template</option>
+              <option value="Google Drive > Download a File">Google Drive &gt; Download a File</option>
+              <option value="Google Drive > Upload a File">Google Drive &gt; Upload a File</option>
+              <option value="OpenAI > Create a Completion">OpenAI &gt; Create a Completion</option>
+              <option value="Gmail > Send an Email">Gmail &gt; Send an Email</option>
+              <option value="Slack > Send a Message">Slack &gt; Send a Message</option>
+            </optgroup>
+          </select>
+        </div>
+        <div>
+          <label for="newNodeCustomTitle">Nom personnalisé (Action - Table)</label>
+          <input type="text" id="newNodeCustomTitle" placeholder="Ex : Sleep - Pause 2s avant API">
+        </div>
+        <div>
+          <label for="newNodeBranch">Position dans le flux</label>
+          <select id="newNodeBranch">
+            <option value="">Tronc commun</option>
+            <option value="A">Branche A</option>
+            <option value="B">Branche B</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="addNodeToActiveScenario()">+ Ajouter</button>
+      </div>
+
+      <div id="flowContainer" class="flow-container"></div>
+    </div>
+
+    <!-- STEP 4: EXPORTS, MERMAID & BLUEPRINT SKELETON JSON -->
+    <div id="exportCard" class="card" style="display:none;">
+      <h2>
+        <span>Étape 4 — Livrables finaux, Mermaid (Notion) &amp; Squelette JSON</span>
+        <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+          <button class="btn btn-secondary btn-sm" onclick="copySpecOnly()">Copier Cahier des charges</button>
+          <button class="btn btn-ai btn-sm" onclick="copyAiPrompt()">🤖 Copier Prompt IA complet</button>
+          <button class="btn btn-ai btn-sm" onclick="copyAiJsonPrompt()">🔁 Prompt JSON (retour IA)</button>
+          <button class="btn btn-mermaid btn-sm" onclick="downloadMermaidFile()">⬇ Mermaid (.mmd)</button>
+          <button class="btn btn-primary btn-sm" onclick="downloadBlueprintJson()">⬇ Squelette JSON</button>
+        </div>
+      </h2>
+      <p style="color:var(--text-muted); font-size:0.83rem; margin:0 0 0.65rem 0;">
+        Le <strong>Prompt IA complet</strong> contient les questions, vos réponses validées, les mappings et les options <em>Scenario settings</em>. Le <strong>Squelette JSON</strong> structure les routes du Router (<code>routes[]</code>), mais les <code>parameters</code> de connexion et les identifiants propriétaires d'applications tierces doivent être finalisés dans Make après import.
+      </p>
+
+      <div class="export-options-row">
+        <div class="view-toggle" style="margin:0;">
+          <button id="btnViewSpec" class="view-pill active" onclick="switchExportView('spec')">Cahier des charges</button>
+          <button id="btnViewPrompt" class="view-pill" onclick="switchExportView('prompt')">Prompt IA détaillé</button>
+          <button id="btnViewMermaid" class="view-pill" onclick="switchExportView('mermaid')">Mermaid (Notion)</button>
+          <button id="btnViewBlueprint" class="view-pill" onclick="switchExportView('blueprint')">Squelette JSON</button>
+        </div>
+        <label class="checkbox-inline"><input type="checkbox" id="includeMermaidInExport" onchange="autoSaveProject(); updateExport();"> Inclure le code Mermaid dans le Cahier des charges / Prompt IA</label>
+      </div>
+
+      <div id="blueprintTools" style="display:none;margin-bottom:0.8rem;">
+        <div id="blueprintCoverage" class="ai-report warn"></div>
+        <details class="ai-loop-panel">
+          <summary>🧩 Slugs de modules personnalisés</summary>
+          <p class="ai-loop-help">Pour qu'un module soit reconnu à l'import, associez son nom à son slug Make. Pour trouver un slug : exportez un blueprint réel depuis Make (menu ⋯ du scénario ➔ Export Blueprint) et lisez la valeur du champ « module ».</p>
+          <div class="ai-loop-actions">
+            <input type="text" id="slugPatternInput" placeholder="Nom du module (ex. Airtable > Search Records)" style="flex:1;min-width:12rem;">
+            <input type="text" id="slugValueInput" placeholder="Slug (ex. airtable:ActionSearchRecords)" style="flex:1;min-width:12rem;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="addCustomSlug()">Ajouter</button>
+          </div>
+          <div id="customSlugList"></div>
+          <div style="margin-top:0.8rem;">
+            <label for="blueprintImportFile" style="font-size:0.84rem;">📥 Apprendre les slugs depuis un blueprint exporté de Make (.json) :</label>
+            <input type="file" id="blueprintImportFile" accept=".json,application/json" onchange="importBlueprintSlugs(this)">
+            <div id="blueprintImportResult"></div>
+          </div>
+        </details>
+      </div>
+      <pre id="exportOutput" class="export-box"></pre>
+    </div>
+  </div>
+
+  <!-- TAB 2: NAMING HELPER & BEST PRACTICES -->
+  <div id="tab-naming" class="tab-panel">
+    <div class="card">
+      <h2>Générateur de nomenclature Make</h2>
+      <div class="grid-2">
+        <div class="field-box"><label>Dossier / Projet</label><input type="text" id="nmFolder" value="Client_Alpha - CRM" oninput="generateNaming()"></div>
+        <div class="field-box"><label>Numéro d'ordre</label><input type="text" id="nmOrder" value="01" oninput="generateNaming()"></div>
+        <div class="field-box"><label>Outil Source</label><input type="text" id="nmSource" value="Tally" oninput="generateNaming()"></div>
+        <div class="field-box"><label>Outil Cible</label><input type="text" id="nmTarget" value="Airtable" oninput="generateNaming()"></div>
+        <div class="field-box"><label>Table concernée</label><input type="text" id="nmTable" value="Contacts" oninput="generateNaming()"></div>
+        <div class="field-box"><label>Critère / Filtre</label><input type="text" id="nmCrit" value="via Email" oninput="generateNaming()"></div>
+      </div>
+      <div style="margin-top:1rem;"><pre id="namingOutput" class="export-box"></pre></div>
+    </div>
+
+    <div class="card">
+      <h2>Bonnes pratiques issues de la documentation officielle Make</h2>
+      <ul>
+        <li><strong>Nommage des modules (<em>Rename</em>) :</strong> Remplacer les libellés génériques par <code>[Action] - [Outil] - Table [Nom_Table] ([Critère])</code> afin d'identifier immédiatement la table concernée sans ouvrir le module.</li>
+        <li><strong>Étiquetage des filtres (<em>Set up a filter</em>) :</strong> Toujours donner un nom explicite au filtre entre deux modules (ex. : <code>Filtre : Email exists &amp; Statut = Validé</code>).</li>
+        <li><strong>Centralisation des constantes :</strong> Utiliser <span class="doc-tag">Tools &gt; Set multiple variables</span> juste après le Trigger pour regrouper les IDs de bases, seuils, taux ou adresses d'alerte.</li>
+        <li><strong>Notes internes (<em>Add a note</em>) :</strong> Documenter directement sur le module les formules imbriquées (<span class="doc-tag">parseDate</span>, <span class="doc-tag">formatDate</span>, <span class="doc-tag">ifempty</span>, Regex) et la raison d'être des règles métier.</li>
+        <li><strong>Sequential processing &amp; Data Stores :</strong> Activer le traitement séquentiel dans les <em>Scenario settings</em> si l'ordre chronologique est critique, ou utiliser un <span class="doc-tag">Data store</span> pour garantir l'idempotence (anti-doublons).</li>
+        <li><strong>Alignement visuel :</strong> Utiliser la baguette magique (<em>Auto-align</em>) en bas de l'éditeur Make et placer les branches du <em>Router</em> parallèlement de gauche à droite.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- TAB 3: DOC URL, FREE Q&A & SYNTHESIS CARDS -->
+  <div id="tab-checklist" class="tab-panel">
+    <div class="card">
+      <h2>Assistant Questions Libres — Documentation Officielle Make</h2>
+      <label for="makeDocUrlInput">🔗 URL de référence de la documentation Make (mémorisée localement) :</label>
+      <div class="doc-url-bar">
+        <input type="url" id="makeDocUrlInput" value="https://help.make.com/">
+        <button type="button" class="btn btn-primary btn-sm" onclick="saveDocUrl()">Enregistrer</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="openDocUrl()">Ouvrir ↗</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="resetDocUrl()">Réinitialiser URL</button>
+      </div>
+      <label for="makeQuestionInput">💬 Posez votre question technique sur Make :</label>
+      <textarea id="makeQuestionInput" rows="2" placeholder="Ex : Comment éviter l'erreur 429 ? Quelle différence entre Break, Resume et Ignore ? Comment formater une date ?"></textarea>
+      <div class="qa-chips">
+        <span class="qa-chip" onclick="askPresetQuestion('Quelle est la différence entre Instant Webhook et Polling ?')">Instant Webhook vs Polling</span>
+        <span class="qa-chip" onclick="askPresetQuestion('Comment utiliser Iterator et Aggregator ?')">Iterator &amp; Aggregator</span>
+        <span class="qa-chip" onclick="askPresetQuestion('Différence entre Break, Resume, Ignore, Rollback et Commit ?')">Error Handlers</span>
+        <span class="qa-chip" onclick="askPresetQuestion('Comment formater une date avec parseDate et formatDate ?')">Formules Dates</span>
+        <span class="qa-chip" onclick="askPresetQuestion('Comment éviter l erreur 429 Too Many Requests ?')">Erreur 429 &amp; Sleep</span>
+        <span class="qa-chip" onclick="askPresetQuestion('À quoi servent Data Store et Sequential Processing ?')">Data Store &amp; Sequential</span>
+        <span class="qa-chip" onclick="askPresetQuestion('Comment fonctionne le calcul des crédits et opérations ?')">Crédits &amp; Opérations</span>
+        <span class="qa-chip" onclick="askPresetQuestion('Comment utiliser map(), get() et ifempty() ?')">map() / get() / ifempty()</span>
+        <span class="qa-chip" onclick="askPresetQuestion('Comment nettoyer du texte avec replace() et if() ?')">replace() &amp; switch()/if()</span>
+      </div>
+      <div class="btn-group">
+        <button type="button" class="btn btn-primary" onclick="answerMakeQuestion()">Obtenir la réponse</button>
+        <button type="button" class="btn btn-ai" onclick="copyDocSearchPrompt()">🤖 Copier prompt IA sur cette doc</button>
+      </div>
+      <div id="qaAnswerBox" class="qa-answer-box"></div>
+    </div>
+
+    <div class="card">
+      <h2>Fiches synthétiques du référentiel Make (help.make.com)</h2>
+      <div class="grid-2">
+        <div class="field-box">
+          <strong>1. Types de Triggers &amp; Scheduling</strong>
+          <ul>
+            <li><strong>Instant Trigger (Webhook) :</strong> Exécution immédiate via HTTP POST (0 crédit tant qu'aucune donnée n'arrive).</li>
+            <li><strong>Polling Trigger (Watch) :</strong> Interroge l'API à intervalle régulier (1 crédit par vérification, même sans nouveauté).</li>
+            <li><strong>Choose where to start :</strong> Point de départ (<em>From now on</em>, <em>After a specific date</em>, <em>All</em>).</li>
+          </ul>
+        </div>
+        <div class="field-box">
+          <strong>2. Flow Control &amp; Traitement des listes</strong>
+          <ul>
+            <li><strong>Router :</strong> Duplique le bundle vers plusieurs branches filtrées (exécution de haut en bas, option <em>Fallback route</em>).</li>
+            <li><strong>Iterator :</strong> Transforme un tableau (Array) en plusieurs bundles distincts (1 opération par élément).</li>
+            <li><strong>Array / Text / Numeric Aggregator :</strong> Regroupe plusieurs bundles en un seul (évite les envois multiples d'e-mails/Slack).</li>
+          </ul>
+        </div>
+        <div class="field-box">
+          <strong>3. Gestion des erreurs (Error Handlers)</strong>
+          <ul>
+            <li><strong>Break :</strong> Stocke dans <em>Incomplete Executions</em> et relance automatiquement selon un délai défini.</li>
+            <li><strong>Resume :</strong> Fournit des valeurs de repli au module en échec pour poursuivre le flux.</li>
+            <li><strong>Ignore :</strong> Ignore le bundle en erreur et passe au suivant sans stopper le scénario.</li>
+            <li><strong>Rollback / Commit :</strong> Stoppent le scénario en annulant (ACID) ou en validant l'existant.</li>
+          </ul>
+        </div>
+        <div class="field-box">
+          <strong>4. Paramètres avancés du scénario</strong>
+          <ul>
+            <li><strong>Sequential processing :</strong> Attend la fin complète d'une exécution avant de démarrer la suivante.</li>
+            <li><strong>Data is confidential :</strong> Désactive le stockage des payloads dans les logs d'exécution (RGPD).</li>
+            <li><strong>Incomplete Executions :</strong> Autorise la reprise manuelle ou automatique en cas de panne API tierce.</li>
+            <li><strong>Tools &gt; Sleep :</strong> Ajoute une pause (en secondes) pour respecter les <em>Rate Limits</em> (HTTP 429).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  const PROJECTS_STORE_KEY = 'make_architect_v12_projects';
+  const LEGACY_V11_KEY = 'make_architect_v11_project';
+  const DOC_URL_KEY = 'make_architect_doc_url';
+  const DEFAULT_MAKE_DOC_URL = 'https://help.make.com/';
+  const MAX_TEXT_STORE_CHARS = 12000;
+
+  let projectStore = { activeProjectId: null, projects: {} };
+  let attachedFiles = [];
+  let scenariosList = [];
+  let activeScenarioIdx = 0;
+  let currentMissingItems = [];
+  let currentExportMode = 'spec';
+  let currentClarifications = '';
+  let lastMatchedKbFormula = '';
+
+  // Word-boundary tool catalog (restores HubSpot, Shopify, Softr, OpenAI; avoids 'doc' in 'document' and 'mail' in 'gmail')
+  const toolCatalog = [
+    { id: 'tally', rx: /\btally\b/i, label: 'Tally', triggerEn: 'Tally > Watch New Responses', isPolling: false },
+    { id: 'typeform', rx: /\btypeform\b/i, label: 'Typeform', triggerEn: 'Typeform > Watch Responses', isPolling: false },
+    { id: 'webhook', rx: /\bwebhooks?\b/i, label: 'Webhooks', triggerEn: 'Webhooks > Custom webhook', createEn: 'Webhooks > Webhook response', isPolling: false },
+    { id: 'airtable', rx: /\bairtable\b/i, label: 'Airtable', triggerEn: 'Airtable > Watch Records', searchEn: 'Airtable > Search Records', createEn: 'Airtable > Create a Record', updateEn: 'Airtable > Update a Record', isPolling: true },
+    { id: 'sheets', rx: /\bgoogle\s*sheets?\b|\bsheets?\b|\bgsheet\b/i, label: 'Google Sheets', triggerEn: 'Google Sheets > Watch New Rows', searchEn: 'Google Sheets > Search Rows', createEn: 'Google Sheets > Add a Row', updateEn: 'Google Sheets > Update a Row', isPolling: true },
+    { id: 'notion', rx: /\bnotion\b/i, label: 'Notion', triggerEn: 'Notion > Watch Database Items', searchEn: 'Notion > Search Objects', createEn: 'Notion > Create a Database Item', updateEn: 'Notion > Update a Database Item', isPolling: true },
+    { id: 'slack', rx: /\bslack\b/i, label: 'Slack', triggerEn: 'Slack > Watch Public Channel Messages', searchEn: 'Slack > Search Messages', createEn: 'Slack > Send a Message', updateEn: 'Slack > Update a Message', isPolling: false },
+    { id: 'gmail', rx: /\bgmail\b/i, label: 'Gmail', triggerEn: 'Gmail > Watch Emails', searchEn: 'Gmail > Search Emails', createEn: 'Gmail > Send an Email', isPolling: true },
+    { id: 'email', rx: /\be-?mails?\b|\bcourriels?\b|\bmails?\b/i, label: 'Email', triggerEn: 'Email > Watch Emails', createEn: 'Email > Send an Email', isPolling: true },
+    { id: 'hubspot', rx: /\bhubspot\b/i, label: 'HubSpot CRM', triggerEn: 'HubSpot CRM > Watch CRM Objects', searchEn: 'HubSpot CRM > Search CRM Objects', createEn: 'HubSpot CRM > Create a CRM Object', updateEn: 'HubSpot CRM > Update a CRM Object', isPolling: true },
+    { id: 'stripe', rx: /\bstripe\b/i, label: 'Stripe', triggerEn: 'Stripe > Watch Events', searchEn: 'Stripe > Search Customers', createEn: 'Stripe > Create a Customer', updateEn: 'Stripe > Update a Customer', isPolling: false },
+    { id: 'shopify', rx: /\bshopify\b/i, label: 'Shopify', triggerEn: 'Shopify > Watch Orders', searchEn: 'Shopify > Search Customers', createEn: 'Shopify > Create an Order', updateEn: 'Shopify > Update an Order', isPolling: false },
+    { id: 'softr', rx: /\bsoftr\b/i, label: 'Softr', triggerEn: 'Webhooks > Custom webhook (Softr Action)', createEn: 'Softr > Create a User', updateEn: 'Softr > Update a User', isPolling: false },
+    { id: 'openai', rx: /\bopenai\b|\bchatgpt\b|\bgpt(?:-\d+)?\b/i, label: 'OpenAI', createEn: 'OpenAI > Create a Completion', isPolling: false },
+    { id: 'drive', rx: /\bgoogle\s*drive\b|\bgdrive\b|\bdrive\b/i, label: 'Google Drive', triggerEn: 'Google Drive > Watch Files in a Folder', searchEn: 'Google Drive > Search for Files/Folders', createEn: 'Google Drive > Upload a File', isPolling: true },
+    { id: 'docs', rx: /\bgoogle\s*docs?\b|\bgdocs?\b/i, label: 'Google Docs', createEn: 'Google Docs > Create a Document from a Template', isPolling: false }
+  ];
+
+  // Utility helpers
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3200);
+  }
+  function escapeHtml(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function escapeXml(s) {
+    return String(s || '').replace(/[<>&'"]/g, c => ({ '<':'&lt;','>':'&gt;','&':'&amp;',"'":'&apos;','"':'&quot;' }[c]));
+  }
+  function mermaidClean(s) {
+    return String(s || '').replace(/["`<>[\]{}\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function safeStorageGet(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function safeStorageSet(key, val) {
+    try { localStorage.setItem(key, val); return true; } catch (e) { return false; }
+  }
+  function safeDownloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1200);
+  }
+
+  // ==========================================
+  // NORMALISATION & DURCISSEMENT (stockage, import .json, réponse IA)
+  // ==========================================
+  const NODE_BRANCHES = ['', 'A', 'B'];
+  const MAX_SCENARIOS_IMPORT = 20;
+
+  function str(v, max) {
+    const s = (v === null || v === undefined) ? '' : (typeof v === 'object' ? '' : String(v));
+    return max ? s.slice(0, max) : s;
+  }
+  function selectValues(id) {
+    return Array.from(document.querySelectorAll('#' + id + ' option')).map(o => o.value);
+  }
+  function safeDataUrl(v) {
+    if (typeof v !== 'string' || v.length > 8000000) return null;
+    return /^data:image\/(?:png|jpe?g|webp|gif|svg\+xml);base64,[A-Za-z0-9+\/=]+$/.test(v) ? v : null;
+  }
+  function sanitizeHttpUrl(u, fallback) {
+    let s = String(u || '').trim();
+    if (!s) return fallback;
+    if (!/^[a-z][a-z0-9+.-]*:/i.test(s)) s = 'https://' + s;
+    try {
+      const url = new URL(s);
+      return (url.protocol === 'https:' || url.protocol === 'http:') ? url.href : fallback;
+    } catch (e) { return fallback; }
+  }
+  // Autorise uniquement <strong>…</strong> ; idempotent (ne ré-échappe pas les entités déjà présentes).
+  function sanitizeMissingItem(s) {
+    return str(s, 800).split(/(<\/?strong>)/i).map(part => {
+      if (/^<\/?strong>$/i.test(part)) return part.toLowerCase();
+      return part.replace(/&(?!#?\w+;)/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }).join('');
+  }
+  function snapByFirstWord(value, options, fallback) {
+    const first = x => String(x || '').trim().toLowerCase().split(/[\s(\/,\-]+/)[0];
+    const w = first(value);
+    if (!w) return fallback;
+    return options.find(o => first(o) === w) || fallback;
+  }
+  function snapScheduling(value, options) {
+    const s = str(value);
+    if (options.includes(s)) return s;
+    const by = rx => options.find(o => rx.test(o));
+    let hit = null;
+    if (/\b1\s*min/i.test(s)) hit = by(/\b1 min/i);
+    else if (/15\s*min|polling/i.test(s)) hit = by(/15 min/i);
+    else if (/cron|schedul|quotidien|hebdo|mensuel|planifi|chaque|tous les/i.test(s)) hit = by(/cron/i);
+    else if (/instant|webhook|temps r[ée]el|real/i.test(s)) hit = by(/instant/i);
+    return hit || by(/instant/i) || options[0] || s;
+  }
+
+  function normalizeAttachment(f) {
+    if (!f || typeof f !== 'object') return null;
+    const isImage = Boolean(f.isImage);
+    const idNum = Number(f.id);
+    const text = typeof f.textContent === 'string' ? f.textContent.slice(0, MAX_TEXT_STORE_CHARS) : null;
+    const dataUrl = isImage ? safeDataUrl(f.dataUrl) : null;
+    return {
+      id: Number.isFinite(idNum) ? idNum : Date.now() + Math.random(),
+      docType: str(f.docType, 200) || 'Document',
+      name: str(f.name, 300) || 'fichier',
+      sizeKb: Math.max(0, Number(f.sizeKb) || 0),
+      isImage,
+      isPdf: Boolean(f.isPdf),
+      isTextReadable: Boolean(f.isTextReadable) && text !== null,
+      dataUrl,
+      previewLostOnReload: Boolean(f.previewLostOnReload) || (isImage && !dataUrl),
+      textContent: text,
+      originalLength: Math.max(0, Number(f.originalLength) || (text ? text.length : 0)),
+      truncated: Boolean(f.truncated),
+      parseForFlows: Boolean(f.parseForFlows) && Boolean(f.isTextReadable),
+      quickNote: str(f.quickNote, 500)
+    };
+  }
+
+  function normalizeNode(n) {
+    const o = (n && typeof n === 'object') ? n : {};
+    const b = str(o.branch).trim().toUpperCase();
+    let mappings = [];
+    if (Array.isArray(o.mappings)) {
+      mappings = o.mappings.filter(m => m && typeof m === 'object')
+        .map(m => ({ target: str(m.target, 200), source: str(m.source, 500), transform: str(m.transform, 300) }));
+    } else if (o.mappings && typeof o.mappings === 'object') {
+      mappings = Object.keys(o.mappings).map(k => ({ target: str(k, 200), source: str(o.mappings[k], 500), transform: '' }));
+    }
+    const qs = Array.isArray(o.questions) ? o.questions : (o.questions ? [o.questions] : []);
+    return {
+      step: str(o.step, 40).trim().toUpperCase() || 'MODULE',
+      branch: NODE_BRANCHES.includes(b) ? b : (/^[C-Z]$/.test(b) ? 'B' : ''),
+      name: str(o.name, 200).trim() || str(o.enModule, 200).trim() || 'Module',
+      enModule: str(o.enModule, 200).trim() || 'À préciser > Module',
+      filterBefore: str(o.filterBefore, 300),
+      role: str(o.role, 500),
+      questions: qs.map(q => str(q, 400)).filter(Boolean),
+      answer: str(o.answer, 4000),
+      mappings
+    };
+  }
+
+  function normalizeScenario(raw, index, warnings) {
+    const w = warnings || [];
+    const o = (raw && typeof raw === 'object') ? raw : {};
+    const code = str(o.code, 12).trim() || String(index + 1).padStart(2, '0');
+    const label = 'Scénario ' + code;
+    const rawNodes = Array.isArray(o.nodes) ? o.nodes : [];
+    const nodes = rawNodes.slice(0, 60).map(normalizeNode);
+
+    if (rawNodes.some(n => n && /^[C-Z]$/.test(str(n.branch).trim().toUpperCase()))) {
+      w.push(`${label} : l'outil gère 2 branches (A et B) — les branches supplémentaires ont été regroupées dans B.`);
+    }
+    // Cohérence des branches : une branche n'existe qu'à la suite d'un Router.
+    let inRouterZone = false;
+    let routerWithoutBranch = false;
+    nodes.forEach((n, i) => {
+      const isRouter = n.enModule.toLowerCase().includes('router');
+      if (isRouter) {
+        inRouterZone = true;
+        const next = nodes[i + 1];
+        if (!next || !next.branch) routerWithoutBranch = true;
+      } else if (n.branch && !inRouterZone) {
+        w.push(`${label} : le nœud « ${n.name} » a une branche ${n.branch} sans Router avant lui — branche retirée.`);
+        n.branch = '';
+      } else if (!n.branch) {
+        inRouterZone = false;
+      }
+    });
+    if (routerWithoutBranch) w.push(`${label} : un Router n'est suivi d'aucun nœud de branche A/B.`);
+    if (nodes.length && !/(watch|webhook|schedule|trigger|instant|receive|new )/i.test(nodes[0].enModule + ' ' + nodes[0].step)) {
+      w.push(`${label} : le premier module (${nodes[0].enModule}) ne ressemble pas à un déclencheur.`);
+    }
+    if (rawNodes.length > 60) w.push(`${label} : au-delà de 60 nœuds, les suivants sont ignorés.`);
+
+    const apps = [];
+    nodes.forEach(n => { const a = n.enModule.split('>')[0].trim(); if (a && !apps.includes(a)) apps.push(a); });
+    const sourceLabel = str(o.sourceLabel, 80).trim() || apps[0] || 'Source';
+    const targetLabel = str(o.targetLabel, 80).trim() || apps[1] || apps[0] || 'Cible';
+
+    const schedOpts = selectValues('schedulingMode');
+    const errOpts = selectValues('errorPolicy');
+    const planOpts = selectValues('makePlan');
+    const schedulingMode = snapScheduling(o.schedulingMode, schedOpts);
+    const isCron = /cron/i.test(schedulingMode);
+    const st = (o.settings && typeof o.settings === 'object') ? o.settings : {};
+    const runs = parseInt(o.runsPerDay, 10);
+
+    return {
+      code,
+      rawSegment: str(o.rawSegment || o.description, 600),
+      sourceLabel,
+      targetLabel,
+      customTitle: str(o.customTitle, 200).trim() || `${code} - ${sourceLabel} vers ${targetLabel}`,
+      originSource: str(o.originSource, 100).trim() || 'Énoncé principal',
+      makePlan: snapByFirstWord(o.makePlan, planOpts, planOpts[0] || ''),
+      uniqueKey: str(o.uniqueKey, 120),
+      schedulingMode,
+      errorPolicy: snapByFirstWord(o.errorPolicy, errOpts, errOpts[0] || ''),
+      runsPerDay: Number.isFinite(runs) && runs > 0 ? Math.min(runs, 100000) : (isCron ? 1 : 25),
+      settings: {
+        sequential: Boolean(st.sequential),
+        confidential: Boolean(st.confidential),
+        dlq: st.dlq === undefined ? true : Boolean(st.dlq)
+      },
+      nodes
+    };
+  }
+
+  function normalizeProjectData(p, fallbackId) {
+    p.id = str(p.id, 80) || fallbackId || ('proj_' + Date.now() + '_' + Math.floor(Math.random() * 1000));
+    p.name = str(p.name, 200).trim() || 'Projet sans titre';
+    p.savedAt = str(p.savedAt, 20);
+    p.scenarioInput = str(p.scenarioInput, 200000);
+    p.interScenarioRelation = str(p.interScenarioRelation, 300) || '100% indépendants (Déclencheurs autonomes)';
+    p.currentClarifications = str(p.currentClarifications, 20000);
+    p.currentMissingItems = (Array.isArray(p.currentMissingItems) ? p.currentMissingItems : []).slice(0, 50).map(sanitizeMissingItem);
+    p.attachedFiles = (Array.isArray(p.attachedFiles) ? p.attachedFiles : []).slice(0, 5).map(normalizeAttachment).filter(Boolean);
+    p.scenariosList = (Array.isArray(p.scenariosList) ? p.scenariosList : []).slice(0, 50).map((sc, i) => normalizeScenario(sc, i));
+    const idx = parseInt(p.activeScenarioIdx, 10);
+    p.activeScenarioIdx = Number.isFinite(idx) && idx >= 0 ? Math.min(idx, Math.max(0, p.scenariosList.length - 1)) : 0;
+    p.includeMermaidInExport = Boolean(p.includeMermaidInExport);
+    return p;
+  }
+
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function goToStep(stepNum, targetId, evt) {
+    const target = document.getElementById(targetId);
+    if (!target || target.style.display === 'none') {
+      if (evt) evt.preventDefault();
+      showToast("ℹ️ Lancez d'abord l'analyse à l'étape 1 pour débloquer cette étape.");
+      return false;
+    }
+    document.querySelectorAll('.step-pill').forEach(p => p.classList.remove('active'));
+    const pill = document.getElementById('stepPill' + stepNum);
+    if (pill) pill.classList.add('active');
+    return true;
+  }
+
+  function updateStepLocks() {
+    const unlocked = scenariosList.length > 0;
+    [2, 3, 4].forEach(n => {
+      const p = document.getElementById('stepPill' + n);
+      if (p) p.classList.toggle('locked', !unlocked);
+    });
+  }
+
+  // ==========================================
+  // MULTI-PROJECT LOCAL STORAGE MANAGER
+  // ==========================================
+  function makeEmptyProject(name) {
+    return {
+      id: 'proj_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+      name: name || 'Nouveau projet Make',
+      savedAt: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+      scenarioInput: '',
+      interScenarioRelation: '100% indépendants (Déclencheurs autonomes)',
+      currentClarifications: '',
+      currentMissingItems: [],
+      scenariosList: [],
+      activeScenarioIdx: 0,
+      attachedFiles: [],
+      includeMermaidInExport: false
+    };
+  }
+
+  function loadProjectStore() {
+    const raw = safeStorageGet(PROJECTS_STORE_KEY);
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.projects && Object.keys(parsed.projects).length > 0) {
+          projectStore = parsed;
+          Object.keys(projectStore.projects).forEach(k => {
+            const pr = projectStore.projects[k];
+            if (!pr || typeof pr !== 'object') { delete projectStore.projects[k]; return; }
+            normalizeProjectData(pr, k);
+          });
+          if (Object.keys(projectStore.projects).length === 0) throw new Error('empty');
+          if (!projectStore.projects[projectStore.activeProjectId]) {
+            projectStore.activeProjectId = Object.keys(projectStore.projects)[0];
+          }
+          return;
+        }
+      } catch (e) {}
+    }
+    // Seamless migration from V11 single-project storage if present
+    const legacyRaw = safeStorageGet(LEGACY_V11_KEY);
+    if (legacyRaw) {
+      try {
+        const old = JSON.parse(legacyRaw);
+        const migrated = makeEmptyProject(old.projectName || 'Projet migré V11');
+        migrated.scenarioInput = old.scenarioInput || '';
+        migrated.interScenarioRelation = old.interScenarioRelation || migrated.interScenarioRelation;
+        migrated.scenariosList = Array.isArray(old.scenariosList) ? old.scenariosList : [];
+        migrated.activeScenarioIdx = old.activeScenarioIdx || 0;
+        migrated.currentMissingItems = old.currentMissingItems || [];
+        migrated.attachedFiles = Array.isArray(old.attachedFiles) ? old.attachedFiles : [];
+        normalizeProjectData(migrated);
+        projectStore = { activeProjectId: migrated.id, projects: { [migrated.id]: migrated } };
+        persistProjectStore();
+        return;
+      } catch (e) {}
+    }
+    const first = makeEmptyProject('Projet par défaut');
+    projectStore = { activeProjectId: first.id, projects: { [first.id]: first } };
+    persistProjectStore();
+  }
+
+  function persistProjectStore() {
+    const ok = safeStorageSet(PROJECTS_STORE_KEY, JSON.stringify(projectStore));
+    if (!ok) {
+      document.getElementById('lastSavedTime').textContent = 'Quota plein (Export .json)';
+    }
+    return ok;
+  }
+
+  function renderProjectSelector() {
+    const sel = document.getElementById('projectSelector');
+    sel.innerHTML = '';
+    Object.values(projectStore.projects).forEach(p => {
+      const opt = document.createElement('option');
+      opt.value = p.id;
+      const count = Array.isArray(p.scenariosList) ? p.scenariosList.length : 0;
+      opt.textContent = `${p.name || 'Sans titre'} (${count} sc.)`;
+      if (p.id === projectStore.activeProjectId) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  }
+
+  function handleProjectNameChange(val) {
+    const p = projectStore.projects[projectStore.activeProjectId];
+    if (p) {
+      p.name = val.trim() || 'Projet sans titre';
+      renderProjectSelector();
+    }
+    autoSaveProject();
+    updateExport();
+  }
+
+  function autoSaveProject() {
+    const p = projectStore.projects[projectStore.activeProjectId];
+    if (!p) return;
+    p.savedAt = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    p.scenarioInput = document.getElementById('scenarioInput').value;
+    const pn = document.getElementById('projectName').value.trim();
+    if (pn) p.name = pn;
+    p.interScenarioRelation = document.getElementById('interScenarioRelation').value;
+    const clarEl = document.getElementById('scenarioClarifications');
+    if (clarEl) currentClarifications = clarEl.value;
+    p.currentClarifications = currentClarifications;
+    p.currentMissingItems = currentMissingItems;
+    p.scenariosList = scenariosList;
+    p.activeScenarioIdx = activeScenarioIdx;
+    p.includeMermaidInExport = document.getElementById('includeMermaidInExport').checked;
+    // Strip heavy image base64 in localStorage while preserving metadata
+    p.attachedFiles = attachedFiles.map(f => ({
+      ...f,
+      dataUrl: null,
+      previewLostOnReload: f.isImage ? true : false
+    }));
+    if (persistProjectStore()) {
+      document.getElementById('lastSavedTime').textContent = `Enregistré ${p.savedAt}`;
+    }
+    renderProjectSelector();
+  }
+
+  function loadProjectIntoUI(proj) {
+    if (!proj) return;
+    resetAiImportUI();
+    document.getElementById('scenarioInput').value = proj.scenarioInput || '';
+    document.getElementById('projectName').value = proj.name || '';
+    document.getElementById('interScenarioRelation').value = proj.interScenarioRelation || '100% indépendants (Déclencheurs autonomes)';
+    document.getElementById('includeMermaidInExport').checked = Boolean(proj.includeMermaidInExport);
+    currentClarifications = proj.currentClarifications || '';
+    currentMissingItems = Array.isArray(proj.currentMissingItems) ? proj.currentMissingItems : [];
+    attachedFiles = Array.isArray(proj.attachedFiles) ? proj.attachedFiles : [];
+    scenariosList = Array.isArray(proj.scenariosList) ? proj.scenariosList : [];
+    activeScenarioIdx = scenariosList.length > 0 ? Math.min(proj.activeScenarioIdx || 0, scenariosList.length - 1) : 0;
+
+    renderAttachments();
+    updateStepLocks();
+    if (scenariosList.length > 0) {
+      showWorkspaceCards();
+      renderAuditSection();
+      renderScenarioPills();
+      loadActiveScenarioUI();
+    } else {
+      ['auditSection','multiScenarioBar','generalQuestionsCard','visualSchemaCard','schemaCard','exportCard'].forEach(id => {
+        document.getElementById(id).style.display = 'none';
+      });
+    }
+    document.getElementById('lastSavedTime').textContent = proj.savedAt ? `Chargé (${proj.savedAt})` : 'Prêt';
+    renderProjectSelector();
+  }
+
+  function switchProject(projectId) {
+    if (!projectStore.projects[projectId]) return;
+    projectStore.activeProjectId = projectId;
+    persistProjectStore();
+    loadProjectIntoUI(projectStore.projects[projectId]);
+    showToast(`📁 Projet « ${projectStore.projects[projectId].name} » chargé`);
+  }
+
+  function createNewProject() {
+    const name = prompt('Nom du nouveau projet Make :', 'Nouveau client - Automatisation');
+    if (name === null) return;
+    const np = makeEmptyProject(name.trim() || 'Nouveau projet Make');
+    projectStore.projects[np.id] = np;
+    projectStore.activeProjectId = np.id;
+    persistProjectStore();
+    loadProjectIntoUI(np);
+    showToast(`✨ Projet « ${np.name} » créé`);
+  }
+
+  function duplicateCurrentProject() {
+    const cur = projectStore.projects[projectStore.activeProjectId];
+    if (!cur) return;
+    const copy = JSON.parse(JSON.stringify(cur));
+    copy.id = 'proj_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+    copy.name = cur.name + ' (Copie)';
+    copy.savedAt = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+    projectStore.projects[copy.id] = copy;
+    projectStore.activeProjectId = copy.id;
+    persistProjectStore();
+    loadProjectIntoUI(copy);
+    showToast(`📋 Projet dupliqué : « ${copy.name} »`);
+  }
+
+  function deleteCurrentProject() {
+    const ids = Object.keys(projectStore.projects);
+    const cur = projectStore.projects[projectStore.activeProjectId];
+    if (!cur) return;
+    if (!confirm(`Supprimer définitivement le projet « ${cur.name} » ?`)) return;
+    delete projectStore.projects[cur.id];
+    const remaining = Object.keys(projectStore.projects);
+    if (remaining.length === 0) {
+      const fresh = makeEmptyProject('Projet par défaut');
+      projectStore.projects[fresh.id] = fresh;
+      projectStore.activeProjectId = fresh.id;
+    } else {
+      projectStore.activeProjectId = remaining[0];
+    }
+    persistProjectStore();
+    loadProjectIntoUI(projectStore.projects[projectStore.activeProjectId]);
+    showToast('🗑️ Projet supprimé');
+  }
+
+  function exportProjectJson() {
+    const cur = projectStore.projects[projectStore.activeProjectId];
+    const hasImages = attachedFiles.some(f => f.isImage && f.dataUrl);
+    if (hasImages) {
+      const totalImgBytes = attachedFiles.reduce((acc, f) => acc + (f.dataUrl ? f.dataUrl.length : 0), 0);
+      if (totalImgBytes > 1000000) {
+        alert('Attention : vos images jointes pèsent plus de 1 Mo. Le fichier JSON exporté sera volumineux.');
+      }
+    }
+    const data = {
+      version: 12,
+      exportedAt: new Date().toISOString(),
+      projectName: document.getElementById('projectName').value.trim() || (cur ? cur.name : 'Projet_Make'),
+      interScenarioRelation: document.getElementById('interScenarioRelation').value,
+      scenarioInput: document.getElementById('scenarioInput').value,
+      currentClarifications: currentClarifications,
+      currentMissingItems: currentMissingItems,
+      includeMermaidInExport: document.getElementById('includeMermaidInExport').checked,
+      scenariosList: scenariosList,
+      attachedFiles: attachedFiles
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
+    const safeName = (data.projectName || 'export').replace(/[^a-zA-Z0-9_-]+/g, '_');
+    safeDownloadBlob(blob, `Projet_Make_Architect_V12_${safeName}.json`);
+    showToast('💾 Projet complet exporté en .json !');
+  }
+
+  function importProjectJson(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error('format');
+        const imported = makeEmptyProject(data.projectName || file.name.replace(/\.json$/i, ''));
+        imported.scenarioInput = data.scenarioInput || '';
+        imported.interScenarioRelation = data.interScenarioRelation || imported.interScenarioRelation;
+        imported.currentClarifications = data.currentClarifications || '';
+        imported.currentMissingItems = Array.isArray(data.currentMissingItems) ? data.currentMissingItems : [];
+        imported.includeMermaidInExport = Boolean(data.includeMermaidInExport);
+        imported.attachedFiles = Array.isArray(data.attachedFiles) ? data.attachedFiles : [];
+        imported.scenariosList = Array.isArray(data.scenariosList) ? data.scenariosList : [];
+        // Ensure default branch and settings fields exist on legacy imports
+        imported.scenariosList.forEach(sc => {
+          if (!sc.settings) sc.settings = { sequential: false, confidential: false, dlq: true };
+          (sc.nodes || []).forEach(n => {
+            if (typeof n.branch !== 'string') n.branch = '';
+            if (!Array.isArray(n.mappings)) n.mappings = [];
+            if (!Array.isArray(n.questions)) n.questions = [];
+          });
+        });
+        normalizeProjectData(imported, imported.id);
+        projectStore.projects[imported.id] = imported;
+        projectStore.activeProjectId = imported.id;
+        persistProjectStore();
+        loadProjectIntoUI(imported);
+        showToast(`✅ Projet « ${imported.name} » importé dans la liste !`);
+      } catch (err) {
+        alert("Le fichier JSON sélectionné n'est pas valide.");
+      }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+  }
+
+  // ==========================================
+  // ATTACHMENTS (UP TO 5, SMART AUTO-PARSE OPT-IN)
+  // ==========================================
+  function shouldDefaultParseFlows(docType) {
+    return /(note de cadrage|user stories|bpmn)/i.test(docType);
+  }
+
+  function addAttachment() {
+    if (attachedFiles.length >= 5) {
+      alert('Limite de 5 pièces jointes maximum atteinte.');
+      return;
+    }
+    const fileInput = document.getElementById('attachmentFileInput');
+    const docType = document.getElementById('attachmentType').value;
+    if (!fileInput.files || !fileInput.files[0]) {
+      alert("Sélectionnez d'abord un fichier.");
+      return;
+    }
+    const file = fileInput.files[0];
+    const isImage = file.type.startsWith('image/');
+    const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+    const isTextReadable = !isPdf && (/\.(md|txt|json|csv|xml|bpmn)$/i.test(file.name) || file.type.startsWith('text/'));
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      let textContent = null;
+      let originalLength = 0;
+      let truncated = false;
+      if (isTextReadable) {
+        const fullText = String(e.target.result || '');
+        originalLength = fullText.length;
+        truncated = originalLength > MAX_TEXT_STORE_CHARS;
+        textContent = fullText.slice(0, MAX_TEXT_STORE_CHARS);
+      }
+      attachedFiles.push({
+        id: Date.now() + Math.random(),
+        docType,
+        name: file.name,
+        sizeKb: Math.max(1, Math.round(file.size / 1024)),
+        isImage,
+        isPdf,
+        isTextReadable,
+        dataUrl: isImage ? e.target.result : null,
+        previewLostOnReload: false,
+        textContent,
+        originalLength,
+        truncated,
+        parseForFlows: isTextReadable ? shouldDefaultParseFlows(docType) : false,
+        quickNote: ''
+      });
+      fileInput.value = '';
+      renderAttachments();
+      autoSaveProject();
+      updateExport();
+      showToast(`📎 Pièce jointe ajoutée (${attachedFiles.length}/5)`);
+    };
+
+    if (isImage) {
+      reader.readAsDataURL(file);
+    } else if (isTextReadable) {
+      reader.readAsText(file);
+    } else {
+      attachedFiles.push({
+        id: Date.now() + Math.random(),
+        docType,
+        name: file.name,
+        sizeKb: Math.max(1, Math.round(file.size / 1024)),
+        isImage: false,
+        isPdf,
+        isTextReadable: false,
+        dataUrl: null,
+        previewLostOnReload: false,
+        textContent: null,
+        originalLength: 0,
+        truncated: false,
+        parseForFlows: false,
+        quickNote: ''
+      });
+      fileInput.value = '';
+      renderAttachments();
+      autoSaveProject();
+      updateExport();
+      showToast(`📎 Document binaire ajouté (${attachedFiles.length}/5)`);
+    }
+  }
+
+  function removeAttachment(id) {
+    if (!confirm('Retirer cette pièce jointe ?')) return;
+    attachedFiles = attachedFiles.filter(f => f.id !== id);
+    renderAttachments();
+    autoSaveProject();
+    updateExport();
+  }
+
+  function updateAttachmentField(id, field, val) {
+    const f = attachedFiles.find(a => a.id === id);
+    if (f) {
+      f[field] = val;
+      autoSaveProject();
+      updateExport();
+    }
+  }
+
+  function renderAttachments() {
+    document.getElementById('attCount').textContent = attachedFiles.length;
+    const listEl = document.getElementById('attachmentList');
+    listEl.innerHTML = '';
+    attachedFiles.forEach(att => {
+      const card = document.createElement('div');
+      card.className = 'attachment-item';
+      let previewHtml = '';
+      if (att.isImage && safeDataUrl(att.dataUrl)) {
+        previewHtml = `<img src="${escapeHtml(att.dataUrl)}" class="attachment-preview-img" alt="${escapeHtml(att.name)}">`;
+      } else if (att.isImage) {
+        previewHtml = `<div class="att-notice">Aperçu non conservé en local — fichier de référence (à glisser dans le chat IA si besoin).</div>`;
+      } else if (att.isPdf || (!att.isTextReadable && !att.isImage)) {
+        previewHtml = `<div class="att-notice info">📄 Fichier binaire / PDF (${att.sizeKb} Ko) — à joindre manuellement dans votre conversation IA avec le prompt.</div>`;
+      } else if (att.isTextReadable && att.textContent) {
+        const truncNote = att.truncated
+          ? `<div class="att-notice">⚠️ Texte tronqué à ${att.textContent.length.toLocaleString('fr-FR')} / ${att.originalLength.toLocaleString('fr-FR')} caractères.</div>`
+          : '';
+        previewHtml = `<div class="attachment-preview-text">${escapeHtml(att.textContent.slice(0, 150))}...</div>${truncNote}`;
+      }
+
+      const parseToggle = att.isTextReadable
+        ? `<label class="checkbox-inline" style="font-size:0.74rem;"><input type="checkbox" ${att.parseForFlows ? 'checked' : ''} onchange="updateAttachmentField(${att.id},'parseForFlows',this.checked)"> Analyser ce fichier pour détecter des flux</label>`
+        : '';
+
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.4rem;">
+          <span class="attachment-type-tag">${escapeHtml(att.docType)}</span>
+          <button type="button" class="btn-danger-sm" onclick="removeAttachment(${att.id})">Retirer</button>
+        </div>
+        <div style="font-size:0.81rem; font-weight:600; word-break:break-all;">📄 ${escapeHtml(att.name)} (${att.sizeKb} Ko)</div>
+        ${previewHtml}
+        ${parseToggle}
+        <input type="text" placeholder="Note rapide (ex : Table Clients : ID, Email, Statut)" value="${escapeHtml(att.quickNote || '')}" oninput="updateAttachmentField(${att.id},'quickNote',this.value)" style="font-size:0.77rem; padding:0.3rem 0.45rem;">
+      `;
+      listEl.appendChild(card);
+    });
+  }
+
+  // ==========================================
+  // SMART TOOL EXTRACTION (ORDER & BOUNDARIES)
+  // ==========================================
+  function detectToolsInOrder(text) {
+    const hits = [];
+    toolCatalog.forEach(t => {
+      const m = t.rx.exec(text);
+      if (m) {
+        hits.push({ tool: t, index: m.index });
+      }
+    });
+    // Sort by first mention in text so Source precedes Target accurately
+    hits.sort((a, b) => a.index - b.index);
+    const hasGmail = hits.some(h => h.tool.id === 'gmail');
+    const unique = [];
+    hits.forEach(h => {
+      if (hasGmail && h.tool.id === 'email') return; // Avoid duplicate Gmail + Email
+      if (!unique.some(u => u.id === h.tool.id)) unique.push(h.tool);
+    });
+    return unique;
+  }
+
+  // ==========================================
+  // SCENARIO ANALYZER & REAL ROUTER BRANCHES
+  // ==========================================
+  function loadExample(type) {
+    if (scenariosList.length > 0 && !confirm("Charger cet exemple va remplacer les scénarios du projet actif (vous pouvez d'abord cliquer sur « + Nouveau »). Continuer ?")) {
+      return;
+    }
+    const input = document.getElementById('scenarioInput');
+    if (type === 'vague') {
+      input.value = "Je veux automatiser mes devis et prévenir mon équipe quand un client valide.";
+    } else if (type === 'single') {
+      input.value = "Quand un formulaire Tally est soumis, vérifier si le client existe dans Airtable (table Contacts) via son e-mail. S'il existe, mettre à jour la table Contacts ; sinon créer le contact, parcourir la liste des produits commandés pour créer chaque ligne dans la table Lignes_Commande, regrouper le récapitulatif et envoyer une notification sur Slack.";
+    } else {
+      input.value = [
+        "1. Quand un formulaire Tally est soumis, vérifier si le client existe dans Airtable (table Contacts) via son e-mail, le créer ou le mettre à jour, puis créer ses lignes dans la table Commandes.",
+        "2. Tous les mardis matin à 8h, rechercher les commandes en attente dans Airtable (table Commandes) et envoyer un récapitulatif hebdomadaire sur Slack.",
+        "3. Quand un paiement Stripe est validé, mettre à jour le statut de la facture dans Airtable (table Factures) et envoyer un e-mail de confirmation via Gmail."
+      ].join("\n");
+    }
+    analyzeScenario(true);
+  }
+
+  function showWorkspaceCards() {
+    ['multiScenarioBar','generalQuestionsCard','visualSchemaCard','schemaCard','exportCard'].forEach(id => {
+      document.getElementById(id).style.display = 'block';
+    });
+    updateStepLocks();
+  }
+
+  function splitIntoSubScenarios(rawText) {
+    const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const STRONG = /^(\d+[\.\)\-]|sc[ée]nario\s*\d+|flux\s*\d+|quand|lorsque|chaque|tous les|toutes les|d[èe]s que|par ailleurs|en parall[èe]le)/i;
+    const BULLET = /^[-*•]\s*/;
+    if (lines.length > 1) {
+      const merged = [];
+      const kinds = [];
+      lines.forEach(line => {
+        const bullet = BULLET.test(line);
+        const body = line.replace(/^(\d+[\.\)\-]|[-*•])\s*/, '');
+        const strong = STRONG.test(line) || STRONG.test(body);
+        const prev = kinds[kinds.length - 1];
+        // Une puce qui suit une ligne « déclencheur » est une étape du même flux.
+        const startNew = merged.length === 0 || strong || (bullet && prev !== 'strong');
+        if (startNew) {
+          merged.push(body);
+          kinds.push(strong ? 'strong' : (bullet ? 'bullet' : 'plain'));
+        } else {
+          merged[merged.length - 1] += ' ' + line.replace(BULLET, '');
+        }
+      });
+      if (merged.length > 1) return merged;
+    }
+    const splits = rawText
+      .split(/(?:;\s*|\.\s+)(?=(?:quand|lorsque|chaque|tous les|toutes les|d[èe]s que|par ailleurs|en parall[èe]le)\b)/i)
+      .map(s => s.trim())
+      .filter(s => s.length > 12);
+    return splits.length > 1 ? splits : [rawText];
+  }
+
+  function isCronText(lower) {
+    // « tous les clients » n'est PAS une planification : on exige une unité de temps.
+    const units = '(?:lundis?|mardis?|mercredis?|jeudis?|vendredis?|samedis?|dimanches?|matins?|soirs?|jours?|semaines?|mois|heures?|minutes?|ans|ann[ée]es?|trimestres?)';
+    const rx = new RegExp(
+      '\\b(?:tous|toutes) les (?:\\d+\\s*)?' + units + '\\b' +
+      '|\\bchaque\\s+(?:lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|matin|soir|jour|semaine|mois|heure|minute|ann[ée]e|trimestre)\\b' +
+      '|\\bquotidien(?:ne)?\\b|\\bhebdo(?:madaire)?\\b|\\bmensuel(?:le)?\\b|\\bcron\\b' +
+      '|\\b(?:sc[ée]nario|ex[ée]cution|t[âa]che)s?\\s+planifi[ée]e?s?\\b' +
+      '|\\b[àa]\\s*\\d{1,2}\\s*h(?:\\s*\\d{2})?\\b', 'i');
+    return rx.test(lower);
+  }
+
+  function buildScenarioObjectFromText(segmentText, index) {
+    const lower = segmentText.toLowerCase();
+    const codeStr = String(index + 1).padStart(2, '0');
+    const foundTools = detectToolsInOrder(segmentText);
+
+    const isCron = isCronText(lower);
+    // Upsert : on exige une vraie notion d'existence / de doublon (le mot « si » seul ne suffit plus).
+    const hasUpsert = /(\bsinon\b|\bexist(?:e|ent|ant|ante)?\b|\bn'existe pas\b|\bd[ée]j[àa]\s+(?:pr[ée]sent|existant|dans|cr[ée]{1,2})|\bupsert\b|\bcr[ée]er\s+ou\s+(?:mettre|modifier)|\bmettre à jour\b[^.;]{0,60}\b(?:sinon|ou cr[ée]er)|\bdoublons?\b)/i.test(lower);
+    // Tableau : vraie notion de lignes multiples / itération.
+    const hasArray = /(\bparcour\w+|\bboucl\w+|\bit[ée]rat\w+|\bpour chaque\b|\bchaque (?:ligne|produit|article|[ée]l[ée]ment|item)\b|\bplusieurs (?:lignes|produits|articles|[ée]l[ée]ments|items)\b|\bliste (?:des|de|d')\s*(?:produits|articles|lignes|[ée]l[ée]ments|items|commandes)|\b(?:produits|articles|lignes)\s+command[ée]s?\b|\b(?:ses|leurs|les) (?:lignes|produits|articles)\b|\btableau d|\barray\b)/i.test(lower);
+    // Notification : outil de messagerie cité, ou verbe d'envoi suivi d'un objet de type message.
+    const hasNotif = /(\bslack\b|\bgmail\b|\be-?mails?\b|\bmails?\b|\bnotifi\w+|\bpr[ée]venir\b|\balert\w+|\bavertir\b|\benvoy\w+\s+(?:un |une |le |la |l'|des |les |son |sa |ses )?(?:r[ée]cap\w*|message|sms|confirmation|rappel))/i.test(lower);
+    const mentionsEmail = /(e-?mail|courriel|\bmail\b)/i.test(lower);
+    const mentionsStatus = /(statut|status|\bvalid[ée])/i.test(lower);
+
+    let srcObj = foundTools[0] || { id: 'webhook', label: 'Webhooks', triggerEn: 'Webhooks > Custom webhook', isPolling: false };
+    const NOTIF_IDS = ['slack', 'gmail', 'email'];
+    // La cible de données n'est pas l'outil de notification (Slack/Gmail) quand une vraie base est citée.
+    let tgtObj = foundTools.find((t, i) => i > 0 && t.searchEn && !NOTIF_IDS.includes(t.id))
+      || foundTools.find((t, i) => i > 0 && !NOTIF_IDS.includes(t.id) && t.id !== 'openai')
+      || foundTools[1] || foundTools[0] || { id: 'airtable', label: 'Airtable', searchEn: 'Airtable > Search Records', createEn: 'Airtable > Create a Record', updateEn: 'Airtable > Update a Record' };
+    if (isCron) {
+      srcObj = { id: 'schedule', label: 'Schedule', triggerEn: 'Schedule > Every day / week', isPolling: true };
+      tgtObj = foundTools.find(t => t.searchEn && !NOTIF_IDS.includes(t.id)) || foundTools.find(t => t.searchEn) || foundTools[0] || tgtObj;
+    }
+    const notifObj = foundTools.find(t => ['slack','gmail','email'].includes(t.id)) || { id: 'slack', label: 'Slack', createEn: 'Slack > Send a Message' };
+
+    const tableMatches = [];
+    const rx = /\btable\s+([a-zA-Z0-9_À-ÿ]+)/gi;
+    let m;
+    while ((m = rx.exec(segmentText)) !== null) tableMatches.push(m[1]);
+    const mainTable = tableMatches[0] || 'Enregistrements';
+    const subTable = tableMatches[1] || 'Lignes_Details';
+
+    const nodes = [
+      {
+        step: 'TRIGGER',
+        branch: '',
+        name: isCron ? 'Trigger - Planification périodique' : `Trigger - ${srcObj.label} (Déclencheur)`,
+        enModule: srcObj.triggerEn || `${srcObj.label} > Watch Events`,
+        filterBefore: '',
+        role: isCron ? 'Lance le scénario selon la fréquence définie.' : `Intercepte l'événement initial depuis ${srcObj.label}.`,
+        questions: isCron
+          ? ['Quelle fréquence exacte (heure, jour, fuseau horaire Europe/Paris) ?']
+          : [`Confirmez-vous le déclenchement ${srcObj.isPolling ? 'Polling' : 'Instant (Webhook)'} sur ${srcObj.label} et le format JSON/colonnes reçu ?`],
+        answer: '',
+        mappings: []
+      },
+      {
+        step: 'VARIABLES',
+        branch: '',
+        name: `Variables - Config [${mainTable}]`,
+        enModule: 'Tools > Set multiple variables',
+        filterBefore: isCron ? '' : 'Clé unique exists & Statut valide',
+        role: 'Centralise les IDs de bases, constantes et conversions de dates.',
+        questions: ['Quels champs obligatoires doivent être vérifiés dans le filtre d\'entrée ?'],
+        answer: '',
+        mappings: []
+      },
+      {
+        step: 'SEARCH',
+        branch: '',
+        name: `Recherche - ${tgtObj.label} - Table [${mainTable}]`,
+        enModule: tgtObj.searchEn || `${tgtObj.label} > Search Records`,
+        filterBefore: '',
+        role: `Recherche dans la table [${mainTable}] pour éviter les doublons.`,
+        questions: [`Confirmez-vous la table [${mainTable}] et la clé unique utilisée pour la recherche ?`],
+        answer: '',
+        mappings: []
+      }
+    ];
+
+    if (isCron) {
+      nodes.push({
+        step: 'AGGREGATOR',
+        branch: '',
+        name: `Regroupement - Récapitulatif [${mainTable}]`,
+        enModule: 'Tools > Text aggregator',
+        filterBefore: 'Total number of bundles > 0',
+        role: 'Consolide toutes les lignes trouvées en un seul message.',
+        questions: ['Quelles colonnes doivent apparaître dans chaque ligne du récapitulatif ?'],
+        answer: '',
+        mappings: []
+      });
+      if (hasNotif || foundTools.length >= 1) {
+        nodes.push({
+          step: 'NOTIFICATION',
+          branch: '',
+          name: `Notification - ${notifObj.label}`,
+          enModule: notifObj.createEn || 'Slack > Send a Message',
+          filterBefore: '',
+          role: `Envoie le récapitulatif final via ${notifObj.label}.`,
+          questions: [`Quel canal ou destinataire exact sur ${notifObj.label} ?`],
+          answer: '',
+          mappings: []
+        });
+      }
+    } else if (hasUpsert) {
+      nodes.push({
+        step: 'ROUTER',
+        branch: '',
+        name: `Router - [${mainTable}] (Existe vs Nouveau)`,
+        enModule: 'Flow Control > Router',
+        filterBefore: '',
+        role: 'Sépare le flux : Branche A (Mise à jour) vs Branche B (Création).',
+        questions: ['Faut-il activer une branche Fallback route par défaut en cas d\'anomalie ?'],
+        answer: '',
+        mappings: []
+      });
+      // REAL Branch A node (no phantom node!)
+      nodes.push({
+        step: 'UPDATE',
+        branch: 'A',
+        name: `MAJ - ${tgtObj.label} - Table [${mainTable}]`,
+        enModule: tgtObj.updateEn || `${tgtObj.label} > Update a Record`,
+        filterBefore: 'Existe déjà (Total bundles > 0)',
+        role: `Met à jour l'enregistrement existant dans [${mainTable}].`,
+        questions: ['Écraser tous les champs ou uniquement les champs non vides (ifempty) ?'],
+        answer: '',
+        mappings: [
+          { target: 'Date_MAJ', source: '{{now}}', transform: 'formatDate(YYYY-MM-DD)' }
+        ]
+      });
+      // REAL Branch B nodes
+      if (hasArray) {
+        nodes.push({
+          step: 'ITERATOR',
+          branch: 'B',
+          name: `Boucle - Découpe liste [${subTable}]`,
+          enModule: 'Flow Control > Iterator',
+          filterBefore: 'Nouveau (Total bundles = 0)',
+          role: 'Découpe le tableau d\'éléments pour créer chaque ligne individuellement.',
+          questions: ['Quel est le nom exact du tableau (Array) reçu en entrée ?'],
+          answer: '',
+          mappings: []
+        });
+      }
+      nodes.push({
+        step: 'CREATE',
+        branch: 'B',
+        name: `Création - ${tgtObj.label} - Table [${hasArray ? subTable : mainTable}]`,
+        enModule: tgtObj.createEn || `${tgtObj.label} > Create a Record`,
+        filterBefore: hasArray ? '' : 'Nouveau (Total bundles = 0)',
+        role: `Crée l'enregistrement dans la table [${hasArray ? subTable : mainTable}].`,
+        questions: ['Complétez le mapping exact des champs obligatoires ci-dessous.'],
+        answer: '',
+        mappings: [
+          ...(mentionsEmail ? [{ target: 'Email', source: '{{1.email}}', transform: 'lower()' }] : [{ target: 'À_définir', source: '{{1.…}}', transform: '' }]),
+          { target: 'Date_Creation', source: '{{now}}', transform: 'formatDate(YYYY-MM-DD)' }
+        ]
+      });
+      if (hasArray && hasNotif) {
+        nodes.push({
+          step: 'AGGREGATOR',
+          branch: 'B',
+          name: `Regroupement - Résumé [${subTable}]`,
+          enModule: 'Tools > Text aggregator',
+          filterBefore: '',
+          role: 'Regroupe les lignes créées avant d\'envoyer une notification unique.',
+          questions: ['Quel format attendu après l\'Aggregator (liste texte ou JSON) ?'],
+          answer: '',
+          mappings: []
+        });
+      }
+      if (hasNotif || foundTools.length >= 2) {
+        nodes.push({
+          step: 'NOTIFICATION',
+          branch: 'B',
+          name: `Notification - ${notifObj.label}`,
+          enModule: notifObj.createEn || 'Slack > Send a Message',
+          filterBefore: '',
+          role: `Envoie la confirmation de création via ${notifObj.label}.`,
+          questions: [`Quel canal ou destinataire exact sur ${notifObj.label} ?`],
+          answer: '',
+          mappings: []
+        });
+      }
+    } else {
+      nodes.push({
+        step: 'UPDATE / CREATE',
+        branch: '',
+        name: `Écriture - ${tgtObj.label} - Table [${mainTable}]`,
+        enModule: tgtObj.updateEn || tgtObj.createEn || `${tgtObj.label} > Update a Record`,
+        filterBefore: '',
+        role: `Écrit les données dans la table [${mainTable}].`,
+        questions: ['Complétez le mapping des champs ci-dessous.'],
+        answer: '',
+        mappings: [mentionsStatus ? { target: 'Statut', source: 'Validé', transform: '' } : { target: 'À_définir', source: '{{1.…}}', transform: '' }]
+      });
+      if (hasNotif || foundTools.length >= 2) {
+        nodes.push({
+          step: 'NOTIFICATION',
+          branch: '',
+          name: `Notification - ${notifObj.label}`,
+          enModule: notifObj.createEn || 'Slack > Send a Message',
+          filterBefore: '',
+          role: `Envoie la confirmation finale via ${notifObj.label}.`,
+          questions: [`Quel canal ou destinataire exact sur ${notifObj.label} ?`],
+          answer: '',
+          mappings: []
+        });
+      }
+    }
+
+    return {
+      code: codeStr,
+      rawSegment: segmentText,
+      sourceLabel: srcObj.label,
+      targetLabel: tgtObj.label,
+      customTitle: `${codeStr} - ${srcObj.label} vers ${tgtObj.label} - Gestion [${mainTable}]`,
+      originSource: 'Énoncé principal',
+      makePlan: 'Core (10 000 crédits/mois - min 1 min)',
+      uniqueKey: isCron ? 'Aucune (Lot)' : (mentionsEmail ? 'Email' : 'À définir (ID unique)'),
+      schedulingMode: isCron
+        ? 'Scheduled (Cron quotidien / hebdo / mensuel)'
+        : (srcObj.isPolling ? 'Polling (Scheduled) — 15 min' : 'Instant (Webhook / ACID) — Nouvelles données'),
+      errorPolicy: 'Break (Incomplete Executions + Retry auto)',
+      runsPerDay: isCron ? 1 : 25,
+      settings: { sequential: false, confidential: false, dlq: true },
+      nodes
+    };
+  }
+
+  function extractAutomationsFromAttachments() {
+    const out = [];
+    attachedFiles.forEach(att => {
+      if (!att.parseForFlows || !att.isTextReadable || !att.textContent) return;
+      att.textContent.split(/\r?\n/).map(l => l.trim()).filter(Boolean).forEach(line => {
+        const clean = line.replace(/^([#\-*•>]+|\d+[\.\)\-])\s*/, '').trim();
+        if (clean.length < 22) return;
+        const ok = /(quand|lorsque|chaque|tous les|toutes les|d[èe]s que|automatis|synchronis|déclench)/i.test(clean);
+        const excl = /(non inclus|hors p[ée]rim[èe]tre|\bexclu)/i.test(clean);
+        if (ok && !excl) out.push({ text: clean, origin: `${att.docType} (${att.name})` });
+      });
+    });
+    return out;
+  }
+
+  function analyzeScenario(skipConfirm) {
+    if (!skipConfirm && scenariosList.length > 0) {
+      if (!confirm('Relancer l\'analyse va remplacer les scénarios, mappings et réponses actuellement configurés dans ce projet. Continuer ?')) {
+        return;
+      }
+    }
+    const text = document.getElementById('scenarioInput').value.trim();
+    const docSegs = extractAutomationsFromAttachments();
+    if (!text && docSegs.length === 0) {
+      alert('Veuillez saisir un énoncé ou cocher « Analyser ce fichier » sur une Note de cadrage lisible.');
+      return;
+    }
+
+    const combined = text + ' ' + docSegs.map(d => d.text).join(' ');
+    const lower = combined.toLowerCase();
+    const toolsFound = detectToolsInOrder(combined);
+
+    currentMissingItems = [];
+    if (toolsFound.length < 2) {
+      currentMissingItems.push('<strong>Outils exacts manquants :</strong> Précisez les applications sources et cibles exactes (ex. Tally, Airtable, Slack, Gmail).');
+    }
+    if (!/(quand|lorsque|chaque|tous les|toutes les|webhook|formulaire|soumis|stripe|shopify|d[èe]s que)/i.test(lower)) {
+      currentMissingItems.push('<strong>Déclencheur(s) flou(s) :</strong> Précisez l\'événement ou la planification exacte qui lance chaque scénario.');
+    }
+    if (!/(table|onglet|base|feuille|contacts|clients|commandes|devis|factures|leads)/i.test(lower)) {
+      currentMissingItems.push('<strong>Tables / Onglets non nommés :</strong> Indiquez le nom exact des tables de base de données.');
+    }
+
+    const segs = [];
+    if (text) splitIntoSubScenarios(text).forEach(s => segs.push({ text: s, origin: 'Énoncé principal' }));
+    let droppedSegs = 0;
+    docSegs.forEach(d => {
+      if (segs.some(e => e.text.toLowerCase().includes(d.text.toLowerCase().slice(0, 32)))) return;
+      if (segs.length < 10) segs.push(d); else droppedSegs++;
+    });
+    if (droppedSegs > 0) {
+      currentMissingItems.push(`<strong>Flux ignorés :</strong> ${droppedSegs} flux détecté${droppedSegs > 1 ? 's' : ''} dans les pièces jointes dépasse${droppedSegs > 1 ? 'nt' : ''} la limite de 10 scénarios et n'${droppedSegs > 1 ? 'ont' : 'a'} pas été importé${droppedSegs > 1 ? 's' : ''}.`);
+    }
+
+    scenariosList = segs.map((it, i) => {
+      const sc = buildScenarioObjectFromText(it.text, i);
+      sc.originSource = it.origin;
+      return sc;
+    });
+    activeScenarioIdx = 0;
+
+    if (scenariosList.length > 1) {
+      currentMissingItems.push(`<strong>Multi-scénarios (${scenariosList.length} flux) :</strong> Confirmez s'ils sont 100 % indépendants ou chaînés via un statut / webhook interne.`);
+    }
+
+    showWorkspaceCards();
+    renderAuditSection();
+    renderScenarioPills();
+    loadActiveScenarioUI();
+    autoSaveProject();
+    showToast(`✅ ${scenariosList.length} scénario${scenariosList.length > 1 ? 's' : ''} généré${scenariosList.length > 1 ? 's' : ''}`);
+  }
+
+  function renderAuditSection() {
+    const auditDiv = document.getElementById('auditSection');
+    auditDiv.style.display = 'block';
+    const isWarn = currentMissingItems.length > 0;
+    const clarifyHtml = `
+      <div class="clarify-box">
+        <label for="scenarioClarifications">✍️ Vos précisions globales sur l'ensemble du projet (incluses dans l'export) :</label>
+        <textarea id="scenarioClarifications" rows="2" placeholder="Ex : Dépendances entre scénarios, volumétrie pic, règles RGPD..." oninput="currentClarifications = this.value; autoSaveProject(); updateExport();">${escapeHtml(currentClarifications)}</textarea>
+      </div>`;
+    if (isWarn) {
+      auditDiv.innerHTML = `<div class="alert alert-warning"><h3>⚠️ Points à préciser (${scenariosList.length} scénario${scenariosList.length>1?'s':''} détecté${scenariosList.length>1?'s':''})</h3><ul>${currentMissingItems.map(i=>`<li>${i}</li>`).join('')}</ul>${clarifyHtml}</div>`;
+    } else {
+      auditDiv.innerHTML = `<div class="alert alert-success"><h3>✅ Besoin structuré — ${scenariosList.length} scénario${scenariosList.length>1?'s':''} prêt${scenariosList.length>1?'s':''} à personnaliser étape par étape</h3>${clarifyHtml}</div>`;
+    }
+  }
+
+  function renderScenarioPills() {
+    document.getElementById('scenarioTotalCount').textContent = `${scenariosList.length} proposition${scenariosList.length>1?'s':''}`;
+    document.getElementById('btnRemoveScenario').style.display = scenariosList.length > 1 ? 'inline-block' : 'none';
+    const row = document.getElementById('scenarioPillsRow');
+    row.innerHTML = '';
+    scenariosList.forEach((sc, idx) => {
+      const card = document.createElement('div');
+      card.className = 'proposal-card' + (idx === activeScenarioIdx ? ' active' : '');
+      const isDoc = sc.originSource && sc.originSource !== 'Énoncé principal';
+      const excerpt = (sc.rawSegment || '').length > 105 ? sc.rawSegment.slice(0, 102) + '…' : (sc.rawSegment || '');
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; gap:0.4rem;">
+          <span class="proposal-num-badge">SCÉNARIO ${escapeHtml(sc.code)}</span>
+          <span class="proposal-source-tag ${isDoc ? 'from-doc' : ''}">📌 ${escapeHtml(sc.originSource || 'Énoncé')}</span>
+        </div>
+        <div style="font-weight:700; font-size:0.93rem; color:#1e1b4b;">${escapeHtml(sc.customTitle)}</div>
+        <div style="font-size:0.78rem; color:#475569;">${escapeHtml(sc.sourceLabel)} ➔ ${escapeHtml(sc.targetLabel)} • <strong>${sc.nodes.length} nœuds</strong> • ~${computeScenarioMonthlyOps(sc).toLocaleString('fr-FR')} crédits/mois</div>
+        ${excerpt ? `<p class="proposal-excerpt">« ${escapeHtml(excerpt)} »</p>` : ''}
+      `;
+      card.onclick = () => {
+        activeScenarioIdx = idx;
+        renderScenarioPills();
+        loadActiveScenarioUI();
+        autoSaveProject();
+      };
+      row.appendChild(card);
+    });
+  }
+
+  function addManualScenario() {
+    const idx = scenariosList.length;
+    const sc = buildScenarioObjectFromText('Nouveau scénario : Webhook vers Airtable (table Contacts)', idx);
+    sc.originSource = 'Ajout manuel';
+    scenariosList.push(sc);
+    activeScenarioIdx = idx;
+    renderScenarioPills();
+    loadActiveScenarioUI();
+    autoSaveProject();
+    showToast(`➕ Scénario ${sc.code} ajouté`);
+  }
+
+  function removeActiveScenario() {
+    if (scenariosList.length <= 1) return;
+    const cur = scenariosList[activeScenarioIdx];
+    if (!confirm(`Supprimer le scénario « ${cur.customTitle} » ?`)) return;
+    scenariosList.splice(activeScenarioIdx, 1);
+    scenariosList.forEach((s, i) => s.code = String(i + 1).padStart(2, '0'));
+    activeScenarioIdx = Math.max(0, activeScenarioIdx - 1);
+    renderScenarioPills();
+    loadActiveScenarioUI();
+    autoSaveProject();
+    showToast('🗑️ Scénario supprimé');
+  }
+
+  function loadActiveScenarioUI() {
+    const sc = scenariosList[activeScenarioIdx];
+    if (!sc) return;
+    if (!sc.settings) sc.settings = { sequential: false, confidential: false, dlq: true };
+    document.getElementById('activeScenBadge').textContent = `Scénario ${sc.code}`;
+    document.getElementById('scenarioCode').value = sc.code;
+    document.getElementById('scenarioCustomTitle').value = sc.customTitle;
+    document.getElementById('uniqueKey').value = sc.uniqueKey || '';
+    document.getElementById('schedulingMode').value = sc.schedulingMode;
+    document.getElementById('errorPolicy').value = sc.errorPolicy;
+    document.getElementById('runsPerDay').value = sc.runsPerDay || 25;
+    document.getElementById('makePlan').value = sc.makePlan;
+    document.getElementById('optSequential').checked = Boolean(sc.settings.sequential);
+    document.getElementById('optConfidential').checked = Boolean(sc.settings.confidential);
+    document.getElementById('optIncomplete').checked = Boolean(sc.settings.dlq);
+
+    document.getElementById('visualDiagramTitle').textContent = sc.customTitle;
+    document.getElementById('scenarioTitlePreview').textContent = sc.customTitle;
+
+    renderCreditsEstimator();
+    renderNodesEditor();
+    renderMakeVisualDiagram();
+    updateExport();
+  }
+
+  function saveActiveScenarioMeta() {
+    const sc = scenariosList[activeScenarioIdx];
+    if (!sc) return;
+    sc.code = document.getElementById('scenarioCode').value.trim() || sc.code;
+    sc.customTitle = document.getElementById('scenarioCustomTitle').value.trim() || sc.customTitle;
+    sc.uniqueKey = document.getElementById('uniqueKey').value;
+    sc.schedulingMode = document.getElementById('schedulingMode').value;
+    sc.errorPolicy = document.getElementById('errorPolicy').value;
+    sc.runsPerDay = Math.max(1, parseInt(document.getElementById('runsPerDay').value || '1', 10));
+    sc.makePlan = document.getElementById('makePlan').value;
+    sc.settings = {
+      sequential: document.getElementById('optSequential').checked,
+      confidential: document.getElementById('optConfidential').checked,
+      dlq: document.getElementById('optIncomplete').checked
+    };
+
+    document.getElementById('activeScenBadge').textContent = `Scénario ${sc.code}`;
+    document.getElementById('visualDiagramTitle').textContent = sc.customTitle;
+    document.getElementById('scenarioTitlePreview').textContent = sc.customTitle;
+    renderScenarioPills();
+    renderCreditsEstimator();
+    autoSaveProject();
+    updateExport();
+  }
+
+  // Conservative credit estimator (+3x loop multiplier + 25% safety margin)
+  // ==========================================
+  // LIMITES DE FORFAIT (paramétrables)
+  // Valeurs par défaut relevées sur make.com/pricing le 17/12/2026 : Free = 1 000 crédits/mois,
+  // 2 scénarios actifs, intervalle min. 15 min ; Core = 10 000 crédits/mois, intervalle min. 1 min.
+  // ==========================================
+  const PLAN_LIMITS_KEY = 'makeArchitectPlanLimits_v1';
+  const DEFAULT_PLAN_LIMITS = { freeCredits: 1000, freeMaxActive: 2, freeMinInterval: 15, coreCredits: 10000 };
+
+  function getPlanLimits() {
+    const out = Object.assign({}, DEFAULT_PLAN_LIMITS);
+    try {
+      const stored = JSON.parse(safeStorageGet(PLAN_LIMITS_KEY) || '{}');
+      Object.keys(out).forEach(k => {
+        const v = parseInt(stored && stored[k], 10);
+        if (Number.isFinite(v) && v > 0 && v <= 100000000) out[k] = v;
+      });
+    } catch (e) { /* valeurs par défaut */ }
+    return out;
+  }
+  function fillPlanLimitsForm() {
+    const L = getPlanLimits();
+    const set = (id, v) => { const e = document.getElementById(id); if (e) e.value = v; };
+    set('limFreeCredits', L.freeCredits); set('limFreeMaxActive', L.freeMaxActive);
+    set('limFreeMinInterval', L.freeMinInterval); set('limCoreCredits', L.coreCredits);
+  }
+  function savePlanLimits() {
+    const read = (id, fb) => { const v = parseInt(document.getElementById(id).value, 10); return Number.isFinite(v) && v > 0 ? v : fb; };
+    const L = {
+      freeCredits: read('limFreeCredits', DEFAULT_PLAN_LIMITS.freeCredits),
+      freeMaxActive: read('limFreeMaxActive', DEFAULT_PLAN_LIMITS.freeMaxActive),
+      freeMinInterval: read('limFreeMinInterval', DEFAULT_PLAN_LIMITS.freeMinInterval),
+      coreCredits: read('limCoreCredits', DEFAULT_PLAN_LIMITS.coreCredits)
+    };
+    safeStorageSet(PLAN_LIMITS_KEY, JSON.stringify(L));
+    fillPlanLimitsForm();
+    renderCreditsEstimator();
+    showToast('⚙️ Limites de forfait enregistrées');
+  }
+  function resetPlanLimits() {
+    safeStorageSet(PLAN_LIMITS_KEY, JSON.stringify(DEFAULT_PLAN_LIMITS));
+    fillPlanLimitsForm();
+    renderCreditsEstimator();
+    showToast('↩️ Limites de forfait par défaut restaurées');
+  }
+
+  function computeScenarioMonthlyOps(sc) {
+    const activeModules = (sc.nodes || []).filter(n => !n.enModule.toLowerCase().includes('router')).length;
+    const hasIterator = (sc.nodes || []).some(n => n.enModule.toLowerCase().includes('iterator'));
+    const loopMultiplier = hasIterator ? 3 : 1;
+    const baseOps = (sc.runsPerDay || 1) * activeModules * loopMultiplier * 30;
+    let pollingOps = 0;
+    if ((sc.schedulingMode || '').includes('1 min')) pollingOps = 43200;
+    else if ((sc.schedulingMode || '').includes('15 min')) pollingOps = 2880;
+    else if ((sc.schedulingMode || '').includes('Scheduled (Cron')) pollingOps = 30;
+    return Math.ceil((baseOps + pollingOps) * 1.25);
+  }
+
+  function renderCreditsEstimator() {
+    const sc = scenariosList[activeScenarioIdx];
+    if (!sc) return;
+    const activeModules = sc.nodes.filter(n => !n.enModule.toLowerCase().includes('router')).length;
+    const monthlyOps = computeScenarioMonthlyOps(sc);
+    const totalOps = scenariosList.reduce((acc, s) => acc + computeScenarioMonthlyOps(s), 0);
+
+    document.getElementById('kpiModulesCount').textContent = activeModules;
+    document.getElementById('kpiMonthlyOps').textContent = monthlyOps.toLocaleString('fr-FR');
+    document.getElementById('kpiTotalProjectOps').textContent = totalOps.toLocaleString('fr-FR');
+
+    const warnings = [];
+    if (sc.schedulingMode.includes('1 min')) {
+      warnings.push('⚠️ Polling à 1 min : ~43 200 vérifications/mois même sans donnée. Privilégiez un Webhook (Instant).');
+    }
+    const LIM = getPlanLimits();
+    const fmt = n => n.toLocaleString('fr-FR');
+    if (sc.makePlan.includes('Free')) {
+      if (sc.schedulingMode.includes('1 min') && LIM.freeMinInterval > 1) {
+        warnings.push(`⚠️ Incompatibilité forfait Free : l'intervalle minimum est de ${LIM.freeMinInterval} minutes (1 min non disponible).`);
+      }
+      if (totalOps > LIM.freeCredits) {
+        warnings.push(`⚠️ Dépassement estimé du forfait Free (${fmt(totalOps)} > ${fmt(LIM.freeCredits)} crédits/mois) : ajoutez des filtres en entrée ou passez sur Core.`);
+      }
+      if (scenariosList.length > LIM.freeMaxActive) {
+        warnings.push(`⚠️ Limite forfait Free : ${scenariosList.length} scénarios conçus (maximum ${LIM.freeMaxActive} scénarios actifs simultanément en Free).`);
+      }
+    } else if (sc.makePlan.includes('Core') && totalOps > LIM.coreCredits) {
+      warnings.push(`⚠️ Estimation haute (${fmt(totalOps)} > ${fmt(LIM.coreCredits)} crédits/mois pour Core) : placez des filtres tôt ou prévoyez un palier supérieur.`);
+    }
+
+    const warnEl = document.getElementById('creditsWarning');
+    if (warnings.length > 0) {
+      warnEl.style.display = 'flex';
+      warnEl.innerHTML = warnings.map(w => `<div class="credits-alert-item">${w}</div>`).join('');
+    } else {
+      warnEl.style.display = 'none';
+      warnEl.innerHTML = '';
+    }
+  }
+
+  // ==========================================
+  // INTERACTIVE NODE EDITOR (REAL BRANCHES & MAPPING)
+  // ==========================================
+  function addNodeToActiveScenario() {
+    const sc = scenariosList[activeScenarioIdx];
+    if (!sc) return;
+    const enModule = document.getElementById('newNodeModuleSelect').value;
+    const customTitle = document.getElementById('newNodeCustomTitle').value.trim() || enModule;
+    const branch = document.getElementById('newNodeBranch').value;
+    const isWrite = /(create|update|add a row|send)/i.test(enModule);
+    sc.nodes.push({
+      step: enModule.split('>')[0].trim().toUpperCase(),
+      branch,
+      name: customTitle,
+      enModule,
+      filterBefore: '',
+      role: `Étape ajoutée manuellement : ${enModule}.`,
+      questions: ['Précisez les paramètres ou filtres attendus pour ce module.'],
+      answer: '',
+      mappings: isWrite ? [{ target: 'Champ_cible', source: '{{1.valeur}}', transform: '' }] : []
+    });
+    document.getElementById('newNodeCustomTitle').value = '';
+    renderNodesEditor();
+    renderScenarioPills();
+    renderCreditsEstimator();
+    renderMakeVisualDiagram();
+    autoSaveProject();
+    updateExport();
+    showToast('➕ Nœud ajouté au scénario');
+  }
+
+  function moveNode(idx, delta) {
+    const sc = scenariosList[activeScenarioIdx];
+    const targetIdx = idx + delta;
+    if (!sc || targetIdx < 0 || targetIdx >= sc.nodes.length) return;
+    const tmp = sc.nodes[idx];
+    sc.nodes[idx] = sc.nodes[targetIdx];
+    sc.nodes[targetIdx] = tmp;
+    renderNodesEditor();
+    renderMakeVisualDiagram();
+    autoSaveProject();
+    updateExport();
+  }
+
+  function removeNode(idx) {
+    const sc = scenariosList[activeScenarioIdx];
+    if (!sc || sc.nodes.length <= 1) return;
+    if (!confirm(`Supprimer le nœud « ${sc.nodes[idx].name} » ?`)) return;
+    sc.nodes.splice(idx, 1);
+    renderNodesEditor();
+    renderScenarioPills();
+    renderCreditsEstimator();
+    renderMakeVisualDiagram();
+    autoSaveProject();
+    updateExport();
+    showToast('🗑️ Nœud supprimé');
+  }
+
+  function saveNodeField(idx, field, value) {
+    const sc = scenariosList[activeScenarioIdx];
+    if (sc && sc.nodes[idx]) {
+      sc.nodes[idx][field] = value;
+      if (field === 'filterBefore' || field === 'branch' || field === 'name') {
+        if (field === 'branch') renderNodesEditor();
+        renderMakeVisualDiagram();
+      }
+      autoSaveProject();
+      updateExport();
+    }
+  }
+
+  function addMappingRow(nodeIdx) {
+    const sc = scenariosList[activeScenarioIdx];
+    if (!sc || !sc.nodes[nodeIdx]) return;
+    if (!Array.isArray(sc.nodes[nodeIdx].mappings)) sc.nodes[nodeIdx].mappings = [];
+    sc.nodes[nodeIdx].mappings.push({ target: '', source: '', transform: '' });
+    renderNodesEditor();
+    autoSaveProject();
+    updateExport();
+  }
+
+  function updateMappingCell(nodeIdx, rowIdx, key, val) {
+    const sc = scenariosList[activeScenarioIdx];
+    if (sc && sc.nodes[nodeIdx] && sc.nodes[nodeIdx].mappings[rowIdx]) {
+      sc.nodes[nodeIdx].mappings[rowIdx][key] = val;
+      autoSaveProject();
+      updateExport();
+    }
+  }
+
+  function removeMappingRow(nodeIdx, rowIdx) {
+    const sc = scenariosList[activeScenarioIdx];
+    if (sc && sc.nodes[nodeIdx] && sc.nodes[nodeIdx].mappings) {
+      sc.nodes[nodeIdx].mappings.splice(rowIdx, 1);
+      renderNodesEditor();
+      autoSaveProject();
+      updateExport();
+    }
+  }
+
+  function renderNodesEditor() {
+    const sc = scenariosList[activeScenarioIdx];
+    const flowDiv = document.getElementById('flowContainer');
+    flowDiv.innerHTML = '';
+    if (!sc) return;
+
+    sc.nodes.forEach((node, idx) => {
+      if (idx > 0) {
+        const arrow = document.createElement('div');
+        arrow.className = 'arrow-connector';
+        const bCls = node.branch === 'A' ? 'a' : (node.branch === 'B' ? 'b' : '');
+        const branchPrefix = node.branch ? `Branche ${node.branch} — ` : '';
+        arrow.innerHTML = node.filterBefore
+          ? `↓<br><span class="filter-pill ${bCls}">🛡️ ${branchPrefix}Filtre : ${escapeHtml(node.filterBefore)}</span><br>↓`
+          : (node.branch ? `↓ <span class="filter-pill ${bCls}">Branche ${node.branch}</span> ↓` : `↓`);
+        flowDiv.appendChild(arrow);
+      }
+
+      const mappings = Array.isArray(node.mappings) ? node.mappings : [];
+      const mappingRowsHtml = mappings.map((m, rIdx) => `
+        <tr>
+          <td><input type="text" value="${escapeHtml(m.target)}" placeholder="Champ cible" oninput="updateMappingCell(${idx},${rIdx},'target',this.value)"></td>
+          <td><input type="text" value="${escapeHtml(m.source)}" placeholder="{{1.email}}" oninput="updateMappingCell(${idx},${rIdx},'source',this.value)"></td>
+          <td><input type="text" value="${escapeHtml(m.transform)}" placeholder="formatDate / ifempty" oninput="updateMappingCell(${idx},${rIdx},'transform',this.value)"></td>
+          <td style="width:32px; text-align:center;"><button type="button" class="btn-danger-sm" onclick="removeMappingRow(${idx},${rIdx})">×</button></td>
+        </tr>
+      `).join('');
+
+      const cardCls = node.branch === 'A' ? 'node-card branch-a' : (node.branch === 'B' ? 'node-card branch-b' : 'node-card');
+      const bTag = node.branch === 'A' ? `<span class="branch-tag a">Branche A</span>` : (node.branch === 'B' ? `<span class="branch-tag b">Branche B</span>` : '');
+
+      const card = document.createElement('div');
+      card.className = cardCls;
+      card.innerHTML = `
+        <div class="node-top">
+          <div class="node-title-group">
+            <span class="node-title">${idx + 1}. ${escapeHtml(node.name)}</span>
+            <span class="node-en-module">🔧 ${escapeHtml(node.enModule)}</span>
+          </div>
+          <div class="node-controls">
+            ${bTag}
+            <span class="node-badge">${escapeHtml(node.step)}</span>
+            <button type="button" class="btn btn-secondary btn-sm" title="Monter" onclick="moveNode(${idx}, -1)" ${idx === 0 ? 'disabled' : ''}>↑</button>
+            <button type="button" class="btn btn-secondary btn-sm" title="Descendre" onclick="moveNode(${idx}, 1)" ${idx === sc.nodes.length - 1 ? 'disabled' : ''}>↓</button>
+            <button type="button" class="btn-danger-sm" onclick="removeNode(${idx})">Suppr.</button>
+          </div>
+        </div>
+        <div class="node-body">
+          <div style="display:grid; grid-template-columns:1.2fr 1.2fr 0.7fr; gap:0.5rem; margin-bottom:0.55rem;">
+            <div>
+              <label style="font-size:0.76rem;">Filtre avant ce nœud</label>
+              <input type="text" value="${escapeHtml(node.filterBefore || '')}" placeholder="Ex : Email exists & Statut = Validé" oninput="saveNodeField(${idx},'filterBefore',this.value)" style="font-size:0.81rem; padding:0.38rem 0.52rem;">
+            </div>
+            <div>
+              <label style="font-size:0.76rem;">Rôle métier</label>
+              <input type="text" value="${escapeHtml(node.role || '')}" oninput="saveNodeField(${idx},'role',this.value)" style="font-size:0.81rem; padding:0.38rem 0.52rem;">
+            </div>
+            <div>
+              <label style="font-size:0.76rem;">Branche Router</label>
+              <select onchange="saveNodeField(${idx},'branch',this.value)" style="font-size:0.81rem; padding:0.38rem 0.5rem;">
+                <option value="" ${!node.branch ? 'selected' : ''}>Tronc</option>
+                <option value="A" ${node.branch === 'A' ? 'selected' : ''}>Branche A</option>
+                <option value="B" ${node.branch === 'B' ? 'selected' : ''}>Branche B</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="node-questions">
+            <strong>❓ Questions &amp; confirmations sur ce nœud :</strong>
+            <ul>${(node.questions || []).map(q => `<li>${escapeHtml(q)}</li>`).join('')}</ul>
+            <textarea class="node-answer-input" rows="2" placeholder="Saisissez ici vos réponses techniques pour ce nœud..." oninput="saveNodeField(${idx},'answer',this.value)">${escapeHtml(node.answer || '')}</textarea>
+          </div>
+
+          <div class="mapping-box">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:0.79rem; color:#1e1b4b;">🔀 Mapping Source → Cible (${mappings.length} champ${mappings.length>1?'s':''})</strong>
+              <button type="button" class="btn btn-ghost btn-sm" onclick="addMappingRow(${idx})">+ Champ</button>
+            </div>
+            ${mappings.length > 0 ? `
+              <table class="mapping-table">
+                <thead><tr><th>Champ cible</th><th>Source / Variable</th><th>Transformation</th><th></th></tr></thead>
+                <tbody>${mappingRowsHtml}</tbody>
+              </table>
+            ` : ''}
+          </div>
+        </div>
+      `;
+      flowDiv.appendChild(card);
+    });
+  }
+
+  // ==========================================
+  // SHARED FLOW PARTITIONING (SVG + MERMAID + BLUEPRINT)
+  // ==========================================
+  function partitionScenarioFlow(nodes) {
+    const segments = [];
+    let i = 0;
+    while (i < nodes.length) {
+      const n = nodes[i];
+      const realNum = i + 1;
+      const isRouter = (n.enModule || '').toLowerCase().includes('router');
+      if (isRouter) {
+        const seg = { type: 'router', node: n, num: realNum, branchA: [], branchB: [] };
+        let j = i + 1;
+        while (j < nodes.length && (nodes[j].branch === 'A' || nodes[j].branch === 'B')) {
+          const entry = { node: nodes[j], num: j + 1 };
+          if (nodes[j].branch === 'A') seg.branchA.push(entry);
+          else seg.branchB.push(entry);
+          j++;
+        }
+        segments.push(seg);
+        i = j;
+      } else {
+        segments.push({ type: 'single', node: n, num: realNum });
+        i++;
+      }
+    }
+    return segments;
+  }
+
+  // ==========================================
+  // DEDICATED SVG ICONS & REAL-NODE DIAGRAM
+  // ==========================================
+  function getAppVisualStyle(s) {
+    s = String(s || '').toLowerCase();
+    if (s.includes('schedule')) return { color: '#4f46e5', light: '#a5b4fc', icon: 'clock' };
+    if (s.includes('webhook') || s.includes('tally') || s.includes('typeform')) return { color: '#c2255c', light: '#f783ac', icon: 'webhook' };
+    if (s.includes('airtable')) return { color: '#18bfff', light: '#74c0fc', icon: 'airtable' };
+    if (s.includes('sheet')) return { color: '#0f9d58', light: '#69db7c', icon: 'sheets' };
+    if (s.includes('drive')) return { color: '#f4b400', light: '#ffe066', icon: 'drive' };
+    if (s.includes('docs')) return { color: '#4285f4', light: '#93c5fd', icon: 'docs' };
+    if (s.includes('notion')) return { color: '#1e293b', light: '#94a3b8', icon: 'notion' };
+    if (s.includes('slack')) return { color: '#4a154b', light: '#c084fc', icon: 'slack' };
+    if (s.includes('gmail') || s.includes('mail')) return { color: '#ea4335', light: '#ffa8a8', icon: 'mail' };
+    if (s.includes('stripe')) return { color: '#635bff', light: '#a5b4fc', icon: 'stripe' };
+    if (s.includes('hubspot')) return { color: '#ff7a59', light: '#fdba74', icon: 'hubspot' };
+    if (s.includes('shopify')) return { color: '#95bf47', light: '#bef264', icon: 'shopify' };
+    if (s.includes('openai')) return { color: '#10a37f', light: '#6ee7b7', icon: 'openai' };
+    if (s.includes('data store')) return { color: '#0891b2', light: '#67e8f9', icon: 'datastore' };
+    if (s.includes('http')) return { color: '#0369a1', light: '#7dd3fc', icon: 'http' };
+    if (s.includes('sleep')) return { color: '#9333ea', light: '#d8b4fe', icon: 'sleep' };
+    if (s.includes('router')) return { color: '#2b8a3e', light: '#8ce99a', icon: 'router' };
+    if (s.includes('iterator')) return { color: '#15803d', light: '#86efac', icon: 'iterator' };
+    if (s.includes('tools') || s.includes('variable') || s.includes('aggregator') || s.includes('json')) return { color: '#6741d9', light: '#c4b5fd', icon: 'tools' };
+    return { color: '#4f46e5', light: '#a5b4fc', icon: 'default' };
+  }
+
+  function renderIconGlyph(type, cx, cy) {
+    switch (type) {
+      case 'clock':
+        return `<circle cx="${cx}" cy="${cy}" r="10" fill="none" stroke="#fff" stroke-width="2.2"/><polyline points="${cx},${cy-6} ${cx},${cy} ${cx+4},${cy+3}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>`;
+      case 'webhook':
+        return `<circle cx="${cx}" cy="${cy-6}" r="3" fill="none" stroke="#fff" stroke-width="2"/><circle cx="${cx-6}" cy="${cy+5}" r="3" fill="none" stroke="#fff" stroke-width="2"/><circle cx="${cx+6}" cy="${cy+5}" r="3" fill="none" stroke="#fff" stroke-width="2"/><line x1="${cx-1.5}" y1="${cy-3.5}" x2="${cx-4.5}" y2="${cy+2.5}" stroke="#fff" stroke-width="1.8"/><line x1="${cx+1.5}" y1="${cy-3.5}" x2="${cx+4.5}" y2="${cy+2.5}" stroke="#fff" stroke-width="1.8"/><line x1="${cx-3}" y1="${cy+5}" x2="${cx+3}" y2="${cy+5}" stroke="#fff" stroke-width="1.8"/>`;
+      case 'airtable':
+        return `<polygon points="${cx},${cy-10} ${cx+11},${cy-5} ${cx},${cy} ${cx-11},${cy-5}" fill="#fff"/><polygon points="${cx-11},${cy-2} ${cx-1},${cy+3} ${cx-1},${cy+11} ${cx-11},${cy+6}" fill="#fff" opacity="0.86"/><polygon points="${cx+11},${cy-2} ${cx+1},${cy+3} ${cx+1},${cy+11} ${cx+11},${cy+6}" fill="#fff" opacity="0.72"/>`;
+      case 'drive':
+        return `<polygon points="${cx-2},${cy-9} ${cx+3},${cy-9} ${cx+11},${cy+5} ${cx+6},${cy+5}" fill="#fff"/><polygon points="${cx-11},${cy+5} ${cx-3},${cy-9} ${cx},${cy-4} ${cx-6},${cy+8}" fill="#fff" opacity="0.9"/><polygon points="${cx-5},${cy+9} ${cx+10},${cy+9} ${cx+12},${cy+5} ${cx-3},${cy+5}" fill="#fff" opacity="0.75"/>`;
+      case 'docs':
+      case 'sheets':
+        return `<rect x="${cx-8}" y="${cy-10}" width="16" height="20" rx="2" fill="none" stroke="#fff" stroke-width="2"/><line x1="${cx-4}" y1="${cy-4}" x2="${cx+4}" y2="${cy-4}" stroke="#fff" stroke-width="1.8"/><line x1="${cx-4}" y1="${cy}" x2="${cx+4}" y2="${cy}" stroke="#fff" stroke-width="1.8"/><line x1="${cx-4}" y1="${cy+4}" x2="${cx+2}" y2="${cy+4}" stroke="#fff" stroke-width="1.8"/>`;
+      case 'notion':
+        return `<rect x="${cx-9}" y="${cy-9}" width="18" height="18" rx="3" fill="none" stroke="#fff" stroke-width="2"/><text x="${cx}" y="${cy+5}" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">N</text>`;
+      case 'slack':
+        return `<text x="${cx}" y="${cy+6}" text-anchor="middle" fill="#fff" font-size="19" font-weight="800">#</text>`;
+      case 'stripe':
+        return `<text x="${cx}" y="${cy+6}" text-anchor="middle" fill="#fff" font-size="17" font-weight="800">S</text>`;
+      case 'hubspot':
+        return `<circle cx="${cx}" cy="${cy}" r="5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="${cx+7}" cy="${cy-7}" r="2.2" fill="#fff"/><circle cx="${cx-7}" cy="${cy+6}" r="2.2" fill="#fff"/><line x1="${cx+3.5}" y1="${cy-3.5}" x2="${cx+6}" y2="${cy-6}" stroke="#fff" stroke-width="1.8"/>`;
+      case 'shopify':
+        return `<rect x="${cx-8}" y="${cy-5}" width="16" height="14" rx="2" fill="none" stroke="#fff" stroke-width="2"/><path d="M${cx-4},${cy-5} C${cx-4},${cy-11} ${cx+4},${cy-11} ${cx+4},${cy-5}" fill="none" stroke="#fff" stroke-width="2"/>`;
+      case 'openai':
+        return `<circle cx="${cx}" cy="${cy}" r="8" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 2"/><circle cx="${cx}" cy="${cy}" r="3" fill="#fff"/>`;
+      case 'mail':
+        return `<rect x="${cx-10}" y="${cy-7}" width="20" height="14" rx="2" fill="none" stroke="#fff" stroke-width="2"/><polyline points="${cx-10},${cy-6} ${cx},${cy+2} ${cx+10},${cy-6}" fill="none" stroke="#fff" stroke-width="2"/>`;
+      case 'router':
+        return `<circle cx="${cx-6}" cy="${cy}" r="2.6" fill="#fff"/><circle cx="${cx+6}" cy="${cy-6}" r="2.6" fill="#fff"/><circle cx="${cx+6}" cy="${cy+6}" r="2.6" fill="#fff"/><path d="M${cx-3},${cy} L${cx+3},${cy-6} M${cx-3},${cy} L${cx+3},${cy+6}" stroke="#fff" stroke-width="2"/>`;
+      case 'iterator':
+        return `<rect x="${cx-9}" y="${cy-8}" width="12" height="12" rx="1.5" fill="none" stroke="#fff" stroke-width="1.8"/><rect x="${cx-3}" y="${cy-3}" width="12" height="12" rx="1.5" fill="none" stroke="#fff" stroke-width="1.8"/>`;
+      case 'datastore':
+        return `<ellipse cx="${cx}" cy="${cy-6}" rx="9" ry="3.5" fill="none" stroke="#fff" stroke-width="2"/><path d="M${cx-9},${cy-6} L${cx-9},${cy+6} A9 3.5 0 0 0 ${cx+9},${cy+6} L${cx+9},${cy-6}" fill="none" stroke="#fff" stroke-width="2"/>`;
+      case 'http':
+        return `<circle cx="${cx}" cy="${cy}" r="9" fill="none" stroke="#fff" stroke-width="1.8"/><ellipse cx="${cx}" cy="${cy}" rx="4.2" ry="9" fill="none" stroke="#fff" stroke-width="1.6"/><line x1="${cx-9}" y1="${cy}" x2="${cx+9}" y2="${cy}" stroke="#fff" stroke-width="1.6"/>`;
+      case 'sleep':
+        return `<path d="M${cx-6},${cy-8} L${cx+6},${cy-8} L${cx},${cy} L${cx+6},${cy+8} L${cx-6},${cy+8} L${cx},${cy} Z" fill="none" stroke="#fff" stroke-width="1.9"/>`;
+      case 'tools':
+        return `<text x="${cx}" y="${cy+5}" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">{x}</text>`;
+      default:
+        return `<circle cx="${cx}" cy="${cy}" r="7" fill="none" stroke="#fff" stroke-width="2.2"/>`;
+    }
+  }
+
+  function renderMakeVisualDiagram() {
+    const wrap = document.getElementById('visualCanvasWrap');
+    const sc = scenariosList[activeScenarioIdx];
+    if (!sc || !sc.nodes.length) return;
+
+    const segments = partitionScenarioFlow(sc.nodes);
+    const hasFork = segments.some(s => s.type === 'router' && (s.branchA.length > 0 || s.branchB.length > 0));
+    const stepW = 200;
+    const startX = 95;
+    const baseY = hasFork ? 148 : 88;
+    const laneOffset = 78;
+
+    // Precompute total columns
+    let totalCols = 0;
+    segments.forEach(seg => {
+      if (seg.type === 'router') {
+        totalCols += 1 + Math.max(1, seg.branchA.length, seg.branchB.length);
+      } else {
+        totalCols += 1;
+      }
+    });
+
+    const svgW = Math.max(760, startX + totalCols * stepW + 30);
+    const svgH = hasFork ? 315 : 178;
+
+    function drawNodeCircle(cx, cy, node, num, isTrigger) {
+      const st = getAppVisualStyle((node.enModule || '') + ' ' + (node.name || ''));
+      let g = `<circle cx="${cx}" cy="${cy}" r="29" fill="${st.color}"/>` + renderIconGlyph(st.icon, cx, cy);
+      if (isTrigger) {
+        g += `<circle cx="${cx-20}" cy="${cy+20}" r="10" fill="#fff" stroke="${st.color}" stroke-width="2.2"/><polygon points="${cx-19},${cy+13} ${cx-24},${cy+21} ${cx-19},${cy+21} ${cx-21},${cy+27} ${cx-15},${cy+19} ${cx-20},${cy+19}" fill="${st.color}"/>`;
+      }
+      const sn = node.name.length > 22 ? node.name.slice(0, 20) + '…' : node.name;
+      const se = node.enModule.length > 27 ? node.enModule.slice(0, 25) + '…' : node.enModule;
+      g += `<text x="${cx}" y="${cy+44}" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="700">${escapeXml(sn)} (${num})</text>`;
+      g += `<text x="${cx}" y="${cy+58}" text-anchor="middle" fill="#64748b" font-size="8.8">${escapeXml(se)}</text>`;
+      return g;
+    }
+
+    function drawFilterMarker(mx, my, label, color) {
+      const shortL = label.length > 20 ? label.slice(0, 18) + '…' : label;
+      let g = `<polygon points="${mx-5},${my} ${mx+5},${my} ${mx+1.5},${my+5} ${mx+1.5},${my+9} ${mx-1.5},${my+9} ${mx-1.5},${my+5}" fill="none" stroke="${color}" stroke-width="1.3"/>`;
+      g += `<text x="${mx}" y="${my-5}" text-anchor="middle" fill="${color}" font-size="8.2" font-weight="600">${escapeXml(shortL)}</text>`;
+      return g;
+    }
+
+    function drawStraightLink(x1, x2, y, color, filterText) {
+      const mx = (x1 + x2) / 2;
+      let g = '';
+      [-10, 0, 10].forEach(dx => { g += `<circle cx="${mx+dx}" cy="${y}" r="2.8" fill="${color}" opacity="0.55"/>`; });
+      if (filterText) g += drawFilterMarker(mx, y + 10, filterText, '#475569');
+      return g;
+    }
+
+    function drawCurveLink(x1, y1, x2, y2, color, filterText, labelOffsetY) {
+      const cpx = (x1 + x2) / 2;
+      let g = `<path d="M ${x1} ${y1} C ${cpx} ${y1}, ${cpx} ${y2}, ${x2} ${y2}" fill="none" stroke="${color}" stroke-width="2.5" stroke-dasharray="1 7" stroke-linecap="round" opacity="0.72"/>`;
+      if (filterText) g += drawFilterMarker(cpx, (y1 + y2) / 2 + (labelOffsetY || 0), filterText, color);
+      return g;
+    }
+
+    let svg = `<svg id="makeGeneratedSvg" width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" xmlns="http://www.w3.org/2000/svg">`;
+    let col = 0;
+    let lastEndpoints = []; // [{x, y, color}]
+
+    segments.forEach((seg, sIdx) => {
+      const cx = startX + col * stepW;
+      if (seg.type === 'single') {
+        const st = getAppVisualStyle(seg.node.enModule + ' ' + seg.node.name);
+        lastEndpoints.forEach(ep => {
+          if (Math.abs(ep.y - baseY) < 2) svg += drawStraightLink(ep.x + 34, cx - 34, baseY, ep.color, seg.node.filterBefore);
+          else svg += drawCurveLink(ep.x + 34, ep.y, cx - 34, baseY, ep.color, seg.node.filterBefore, -6);
+        });
+        svg += drawNodeCircle(cx, baseY, seg.node, seg.num, seg.num === 1);
+        lastEndpoints = [{ x: cx, y: baseY, color: st.color }];
+        col += 1;
+      } else {
+        // Router node
+        const rSt = getAppVisualStyle(seg.node.enModule);
+        lastEndpoints.forEach(ep => {
+          svg += drawStraightLink(ep.x + 34, cx - 34, baseY, ep.color, seg.node.filterBefore);
+        });
+        svg += drawNodeCircle(cx, baseY, seg.node, seg.num, seg.num === 1);
+
+        const nextEnds = [];
+        // Branch A lane (top)
+        if (seg.branchA.length > 0) {
+          const ay = baseY - laneOffset;
+          const ax0 = startX + (col + 1) * stepW;
+          svg += drawCurveLink(cx + 34, baseY, ax0 - 34, ay, '#0284c7', seg.branchA[0].node.filterBefore || 'Branche A', -10);
+          seg.branchA.forEach((entry, k) => {
+            const bx = startX + (col + 1 + k) * stepW;
+            if (k > 0) svg += drawStraightLink(startX + (col + k) * stepW + 34, bx - 34, ay, '#0284c7', entry.node.filterBefore);
+            svg += drawNodeCircle(bx, ay, entry.node, entry.num, false);
+          });
+          nextEnds.push({ x: startX + (col + seg.branchA.length) * stepW, y: ay, color: '#0284c7' });
+        }
+        // Branch B lane (bottom)
+        if (seg.branchB.length > 0) {
+          const by = baseY + laneOffset;
+          const bx0 = startX + (col + 1) * stepW;
+          svg += drawCurveLink(cx + 34, baseY, bx0 - 34, by, '#7c3aed', seg.branchB[0].node.filterBefore || 'Branche B', 12);
+          seg.branchB.forEach((entry, k) => {
+            const bx = startX + (col + 1 + k) * stepW;
+            if (k > 0) svg += drawStraightLink(startX + (col + k) * stepW + 34, bx - 34, by, '#7c3aed', entry.node.filterBefore);
+            svg += drawNodeCircle(bx, by, entry.node, entry.num, false);
+          });
+          nextEnds.push({ x: startX + (col + seg.branchB.length) * stepW, y: by, color: '#7c3aed' });
+        }
+        lastEndpoints = nextEnds.length > 0 ? nextEnds : [{ x: cx, y: baseY, color: rSt.color }];
+        col += 1 + Math.max(1, seg.branchA.length, seg.branchB.length);
+      }
+    });
+
+    svg += `</svg>`;
+    wrap.innerHTML = svg;
+  }
+
+  function downloadDiagramSvg() {
+    const el = document.getElementById('makeGeneratedSvg');
+    if (!el) return;
+    const blob = new Blob([new XMLSerializer().serializeToString(el)], { type: 'image/svg+xml;charset=utf-8' });
+    safeDownloadBlob(blob, `Schema_Make_${scenariosList[activeScenarioIdx]?.code || '01'}.svg`);
+    showToast('📐 Schéma SVG téléchargé');
+  }
+
+  function downloadDiagramPng() {
+    const el = document.getElementById('makeGeneratedSvg');
+    if (!el) return;
+    const svgUrl = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(el)], { type: 'image/svg+xml;charset=utf-8' }));
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = Number(el.getAttribute('width')) * 2;
+      c.height = Number(el.getAttribute('height')) * 2;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.scale(2, 2);
+      ctx.drawImage(img, 0, 0);
+      URL.revokeObjectURL(svgUrl);
+      c.toBlob(b => {
+        if (b) {
+          safeDownloadBlob(b, `Schema_Make_${scenariosList[activeScenarioIdx]?.code || '01'}.png`);
+          showToast('🖼️ Schéma PNG téléchargé');
+        }
+      });
+    };
+    img.src = svgUrl;
+  }
+
+  // ==========================================
+  // MERMAID EXPORT (NOTION-READY)
+  // ==========================================
+  function buildMermaidCode(sc) {
+    if (!sc || !sc.nodes.length) return '';
+    const lines = ['flowchart LR'];
+    const segments = partitionScenarioFlow(sc.nodes);
+    let lastIds = [];
+
+    segments.forEach(seg => {
+      if (seg.type === 'single') {
+        const id = `N${seg.num}`;
+        const label = `${seg.num}. ${mermaidClean(seg.node.name)}\\n(${mermaidClean(seg.node.enModule)})`;
+        lines.push(`  ${id}["${label}"]`);
+        lastIds.forEach(prev => {
+          const flt = mermaidClean(seg.node.filterBefore);
+          lines.push(flt ? `  ${prev} -->|"${flt}"| ${id}` : `  ${prev} --> ${id}`);
+        });
+        lastIds = [id];
+      } else {
+        const rid = `N${seg.num}`;
+        lines.push(`  ${rid}{"${seg.num}. ${mermaidClean(seg.node.name)}"}`);
+        lastIds.forEach(prev => {
+          const flt = mermaidClean(seg.node.filterBefore);
+          lines.push(flt ? `  ${prev} -->|"${flt}"| ${rid}` : `  ${prev} --> ${rid}`);
+        });
+        const ends = [];
+        if (seg.branchA.length) {
+          seg.branchA.forEach((e, idx) => {
+            const bid = `N${e.num}`;
+            lines.push(`  ${bid}["${e.num}. ${mermaidClean(e.node.name)}\\n(${mermaidClean(e.node.enModule)})"]`);
+            const flt = mermaidClean(e.node.filterBefore) || (idx === 0 ? 'Branche A' : '');
+            const from = idx === 0 ? rid : `N${seg.branchA[idx - 1].num}`;
+            lines.push(flt ? `  ${from} -->|"${flt}"| ${bid}` : `  ${from} --> ${bid}`);
+          });
+          ends.push(`N${seg.branchA[seg.branchA.length - 1].num}`);
+        }
+        if (seg.branchB.length) {
+          seg.branchB.forEach((e, idx) => {
+            const bid = `N${e.num}`;
+            lines.push(`  ${bid}["${e.num}. ${mermaidClean(e.node.name)}\\n(${mermaidClean(e.node.enModule)})"]`);
+            const flt = mermaidClean(e.node.filterBefore) || (idx === 0 ? 'Branche B' : '');
+            const from = idx === 0 ? rid : `N${seg.branchB[idx - 1].num}`;
+            lines.push(flt ? `  ${from} -->|"${flt}"| ${bid}` : `  ${from} --> ${bid}`);
+          });
+          ends.push(`N${seg.branchB[seg.branchB.length - 1].num}`);
+        }
+        lastIds = ends.length ? ends : [rid];
+      }
+    });
+    return lines.join('\n');
+  }
+
+  function copyMermaidCode() {
+    const sc = scenariosList[activeScenarioIdx];
+    if (!sc) return;
+    copyText(buildMermaidCode(sc), '📊 Code Mermaid copié (prêt à coller dans Notion) !');
+  }
+
+  function downloadMermaidFile() {
+    const sc = scenariosList[activeScenarioIdx];
+    if (!sc) return;
+    const blob = new Blob([buildMermaidCode(sc)], { type: 'text/plain;charset=utf-8' });
+    safeDownloadBlob(blob, `Diagramme_Make_Scenario_${sc.code}.mmd`);
+    showToast('📊 Fichier Mermaid (.mmd) téléchargé');
+  }
+
+  // ==========================================
+  // STRUCTURAL JSON SKELETON (WITH REAL ROUTES)
+  // ==========================================
+
+  const CUSTOM_SLUGS_KEY = 'makeArchitectCustomSlugs_v1';
+  const SLUG_PLACEHOLDER = 'placeholder:ConfigureModuleInMake';
+  const BUILTIN_SLUG_RULES = [
+    ['custom webhook', 'gateway:CustomWebHook'],
+    ['webhook response', 'gateway:WebhookRespond'],
+    ['router', 'builtin:BasicRouter'],
+    ['iterator', 'builtin:BasicFeeder'],
+    ['text aggregator', 'util:TextAggregator'],
+    ['array aggregator', 'util:ArrayAggregator'],
+    ['sleep', 'util:FunctionSleep'],
+    ['multiple variables', 'util:SetVariables'],
+    ['parse json', 'json:ParseJSON'],
+    ['http >', 'http:ActionSendData'],
+    ['data store > add', 'datastore:AddRecord'],
+    ['data store > get', 'datastore:GetRecord']
+  ];
+  const SLUG_FORMAT = /^[a-z0-9][a-z0-9-]*:[A-Za-z0-9_]+$/;
+
+  function loadCustomSlugs() {
+    try {
+      const arr = JSON.parse(safeStorageGet(CUSTOM_SLUGS_KEY) || '[]');
+      return (Array.isArray(arr) ? arr : [])
+        .filter(e => e && typeof e.pattern === 'string' && typeof e.slug === 'string' && e.pattern.trim() && SLUG_FORMAT.test(e.slug))
+        .map(e => ({ pattern: e.pattern.trim().slice(0, 120), slug: e.slug }));
+    } catch (e) { return []; }
+  }
+
+  function guessMakeModuleSlug(en) {
+    const s = String(en || '').toLowerCase();
+    const custom = loadCustomSlugs().find(e => s.includes(e.pattern.toLowerCase()));
+    if (custom) return custom.slug;
+    const rule = BUILTIN_SLUG_RULES.find(r => s.includes(r[0]));
+    return rule ? rule[1] : SLUG_PLACEHOLDER;
+  }
+
+  function getBlueprintCoverage(sc) {
+    const nodes = (sc && sc.nodes) || [];
+    const missing = [];
+    nodes.forEach(n => { if (guessMakeModuleSlug(n.enModule) === SLUG_PLACEHOLDER && !missing.includes(n.enModule)) missing.push(n.enModule); });
+    const unknownCount = nodes.filter(n => guessMakeModuleSlug(n.enModule) === SLUG_PLACEHOLDER).length;
+    return { total: nodes.length, known: nodes.length - unknownCount, missing };
+  }
+
+  function renderBlueprintTools() {
+    const box = document.getElementById('blueprintTools');
+    if (!box) return;
+    const sc = scenariosList[activeScenarioIdx];
+    if (currentExportMode !== 'blueprint' || !sc) { box.style.display = 'none'; return; }
+    const imp = document.getElementById('blueprintImportResult');
+    if (imp && !pendingBlueprintRows.length) imp.innerHTML = '';
+    box.style.display = 'block';
+    const cov = getBlueprintCoverage(sc);
+    const cEl = document.getElementById('blueprintCoverage');
+    cEl.className = 'ai-report ' + (cov.missing.length ? 'warn' : 'ok');
+    cEl.innerHTML = `<strong>Squelette : ${cov.known}/${cov.total} modules avec un slug connu.</strong>` +
+      (cov.missing.length ? `<ul>${cov.missing.map(m => `<li>À configurer dans Make : ${escapeHtml(m)}</li>`).join('')}</ul>` : '') +
+      `<div style="margin-top:0.4rem;">Les filtres sont posés avec leur libellé mais sans conditions, et les paramètres de modules et connexions ne sont pas générés : à compléter dans Make après import.</div>`;
+    const list = loadCustomSlugs();
+    document.getElementById('customSlugList').innerHTML = list.length
+      ? list.map((e, i) => `<div style="display:flex;gap:0.5rem;align-items:center;font-size:0.82rem;margin-top:0.35rem;"><code>${escapeHtml(e.pattern)}</code> ➔ <code>${escapeHtml(e.slug)}</code><button type="button" class="btn btn-ghost btn-sm" onclick="removeCustomSlug(${i})">✕</button></div>`).join('')
+      : '<div style="font-size:0.82rem;color:var(--text-muted);margin-top:0.35rem;">Aucun slug personnalisé.</div>';
+  }
+
+  // ------------------------------------------
+  // Apprentissage des slugs depuis un blueprint exporté de Make
+  // ------------------------------------------
+  let pendingBlueprintRows = [];
+
+  function collectBlueprintModules(flow, out, depth) {
+    if (!Array.isArray(flow) || (depth || 0) > 20) return out;
+    flow.forEach(m => {
+      if (!m || typeof m !== 'object') return;
+      out.push(m);
+      if (Array.isArray(m.routes)) m.routes.forEach(r => { if (r && Array.isArray(r.flow)) collectBlueprintModules(r.flow, out, (depth || 0) + 1); });
+    });
+    return out;
+  }
+
+  // Pure : renvoie les lignes à valider (slug, id, nom, nom de module proposé, déjà connu ?).
+  function analyzeBlueprintForSlugs(data, sc) {
+    const flow = data && (Array.isArray(data.flow) ? data.flow : (data.blueprint && data.blueprint.flow));
+    if (!Array.isArray(flow)) return { error: 'Blueprint non reconnu : aucun tableau « flow » trouvé.' };
+    const mods = collectBlueprintModules(flow, [], 0);
+    const nodes = (sc && sc.nodes) || [];
+    const rows = [], seen = new Set();
+    let ignored = 0;
+    mods.forEach(m => {
+      const slug = str(m.module, 120).trim();
+      if (!SLUG_FORMAT.test(slug) || slug === SLUG_PLACEHOLDER) { ignored++; return; }
+      const note = str(m.metadata && m.metadata.note, 600);
+      const noteMatch = note.match(/Module Make cible : ([^|]+?)\s*(?:\||$)/);
+      const idNum = parseInt(m.id, 10);
+      const byId = Number.isFinite(idNum) && idNum >= 1 && idNum <= nodes.length ? nodes[idNum - 1].enModule : '';
+      const proposed = (noteMatch ? noteMatch[1].trim() : byId) || '';
+      const key = slug + '|' + proposed.toLowerCase();
+      if (seen.has(key)) return;
+      seen.add(key);
+      rows.push({
+        slug,
+        id: Number.isFinite(idNum) ? idNum : null,
+        name: str(m.metadata && m.metadata.designer && m.metadata.designer.name, 120),
+        proposed,
+        known: Boolean(proposed) && guessMakeModuleSlug(proposed) === slug
+      });
+    });
+    return { rows, ignored, total: mods.length };
+  }
+
+  function importBlueprintSlugs(inputEl) {
+    const file = inputEl.files && inputEl.files[0];
+    const out = document.getElementById('blueprintImportResult');
+    if (!file) return;
+    if (file.size > 2000000) { out.innerHTML = '<div class="ai-report err">❌ Fichier trop volumineux (2 Mo maximum).</div>'; inputEl.value = ''; return; }
+    const reader = new FileReader();
+    reader.onload = e => {
+      inputEl.value = '';
+      let data;
+      try { data = JSON.parse(e.target.result); } catch (err) {
+        out.innerHTML = '<div class="ai-report err">❌ Ce fichier n\'est pas un JSON valide.</div>'; return;
+      }
+      const res = analyzeBlueprintForSlugs(data, scenariosList[activeScenarioIdx]);
+      if (res.error) { out.innerHTML = `<div class="ai-report err">❌ ${escapeHtml(res.error)}</div>`; return; }
+      pendingBlueprintRows = res.rows;
+      if (!res.rows.length) {
+        out.innerHTML = `<div class="ai-report warn">Aucun slug exploitable (${res.total} module(s) lu(s), ${res.ignored} ignoré(s)).</div>`;
+        return;
+      }
+      const rowsHtml = res.rows.map((r, i) => `
+        <tr>
+          <td><input type="checkbox" id="bpImpCheck_${i}" ${r.proposed && !r.known ? 'checked' : ''}></td>
+          <td><code>${escapeHtml(r.slug)}</code>${r.name ? `<div style="font-size:0.74rem;color:var(--text-muted);">${escapeHtml(r.name)}</div>` : ''}</td>
+          <td><input type="text" id="bpImpPattern_${i}" value="${escapeHtml(r.proposed)}" placeholder="Nom du module (ex. Airtable > Search Records)" style="width:100%;min-width:11rem;"></td>
+          <td style="font-size:0.78rem;">${r.known ? '✅ déjà connu' : (r.proposed ? 'proposé' : 'à renseigner')}</td>
+        </tr>`).join('');
+      out.innerHTML = `<div class="ai-report ok"><strong>${res.rows.length} slug(s) détecté(s) sur ${res.total} module(s).</strong> Vérifiez le nom de module associé à chaque slug avant d'enregistrer.</div>
+        <div style="overflow-x:auto;"><table style="width:100%;font-size:0.84rem;border-collapse:collapse;"><thead><tr><th></th><th style="text-align:left;">Slug Make</th><th style="text-align:left;">Nom du module</th><th></th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
+        <div class="ai-loop-actions"><button type="button" class="btn btn-primary btn-sm" onclick="saveBlueprintSlugs()">Enregistrer la sélection</button></div>`;
+    };
+    reader.onerror = () => { out.innerHTML = '<div class="ai-report err">❌ Lecture du fichier impossible.</div>'; };
+    reader.readAsText(file);
+  }
+
+  function saveBlueprintSlugs() {
+    let list = loadCustomSlugs();
+    let saved = 0, skipped = 0;
+    pendingBlueprintRows.forEach((r, i) => {
+      const chk = document.getElementById('bpImpCheck_' + i);
+      if (!chk || !chk.checked) return;
+      const pattern = document.getElementById('bpImpPattern_' + i).value.trim().slice(0, 120);
+      if (pattern.length < 4) { skipped++; return; }
+      list = list.filter(e => e.pattern.toLowerCase() !== pattern.toLowerCase());
+      list.push({ pattern, slug: r.slug });
+      saved++;
+    });
+    if (saved) safeStorageSet(CUSTOM_SLUGS_KEY, JSON.stringify(list));
+    pendingBlueprintRows = [];
+    document.getElementById('blueprintImportResult').innerHTML = '';
+    updateExport();
+    showToast(saved ? `🧩 ${saved} slug(s) enregistré(s)` + (skipped ? ` — ${skipped} ignoré(s) (nom trop court)` : '') : 'ℹ️ Rien à enregistrer (cochez une ligne et renseignez le nom du module)');
+  }
+
+  function addCustomSlug() {
+    const pattern = document.getElementById('slugPatternInput').value.trim().slice(0, 120);
+    const slug = document.getElementById('slugValueInput').value.trim();
+    if (!pattern) { showToast('ℹ️ Indiquez le nom du module (ex. Airtable > Search Records)'); return; }
+    if (!SLUG_FORMAT.test(slug)) { showToast('⚠️ Slug invalide : format attendu « app:NomDuModule »'); return; }
+    const list = loadCustomSlugs().filter(e => e.pattern.toLowerCase() !== pattern.toLowerCase());
+    list.push({ pattern, slug });
+    safeStorageSet(CUSTOM_SLUGS_KEY, JSON.stringify(list));
+    document.getElementById('slugPatternInput').value = '';
+    document.getElementById('slugValueInput').value = '';
+    updateExport();
+    showToast('🧩 Slug enregistré');
+  }
+
+  function removeCustomSlug(i) {
+    const list = loadCustomSlugs();
+    if (i >= 0 && i < list.length) list.splice(i, 1);
+    safeStorageSet(CUSTOM_SLUGS_KEY, JSON.stringify(list));
+    updateExport();
+  }
+
+  function nodeToBpModule(node, id, x, y) {
+    return {
+      id,
+      module: guessMakeModuleSlug(node.enModule),
+      version: 1,
+      parameters: {},
+      mapper: (node.mappings || []).reduce((acc, m) => { if (m.target) acc[m.target] = m.source; return acc; }, {}),
+      metadata: {
+        designer: { x, y, name: node.name },
+        note: `Module Make cible : ${node.enModule}${node.answer ? ' | Note : ' + node.answer : ''}`
+      },
+      ...(node.filterBefore ? { filter: { name: node.filterBefore, conditions: [[{ a: '', b: '', o: 'exist' }]] } } : {})
+    };
+  }
+
+  function buildBlueprintJsonObject(sc) {
+    const segments = partitionScenarioFlow(sc.nodes);
+    const flow = [];
+    let x = 0;
+    segments.forEach(seg => {
+      if (seg.type === 'single') {
+        flow.push(nodeToBpModule(seg.node, seg.num, x, 0));
+        x += 300;
+      } else {
+        const routerMod = nodeToBpModule(seg.node, seg.num, x, 0);
+        const routes = [];
+        if (seg.branchA.length) {
+          routes.push({ flow: seg.branchA.map((e, k) => nodeToBpModule(e.node, e.num, x + 300 * (k + 1), -150)) });
+        }
+        if (seg.branchB.length) {
+          routes.push({ flow: seg.branchB.map((e, k) => nodeToBpModule(e.node, e.num, x + 300 * (k + 1), 150)) });
+        }
+        routerMod.routes = routes;
+        flow.push(routerMod);
+        x += 300 * (1 + Math.max(1, seg.branchA.length, seg.branchB.length));
+      }
+    });
+    const st = sc.settings || { sequential: false, confidential: false, dlq: true };
+    return {
+      name: sc.customTitle,
+      flow,
+      metadata: {
+        instant: (sc.schedulingMode || '').includes('Instant'),
+        version: 1,
+        scenario: {
+          roundtrips: 1,
+          maxErrors: 3,
+          autoCommit: true,
+          sequential: Boolean(st.sequential),
+          confidential: Boolean(st.confidential),
+          dataloss: false,
+          dlq: Boolean(st.dlq)
+        }
+      }
+    };
+  }
+
+  // ==========================================
+  // EXPORTS: SPEC MARKDOWN & DETAILED AI PROMPT
+  // ==========================================
+  function switchExportView(mode) {
+    currentExportMode = mode;
+    document.getElementById('btnViewSpec').classList.toggle('active', mode === 'spec');
+    document.getElementById('btnViewPrompt').classList.toggle('active', mode === 'prompt');
+    document.getElementById('btnViewMermaid').classList.toggle('active', mode === 'mermaid');
+    document.getElementById('btnViewBlueprint').classList.toggle('active', mode === 'blueprint');
+    updateExport();
+  }
+
+  function buildSpecMarkdown() {
+    const project = document.getElementById('projectName').value.trim() || 'Projet_Make';
+    const includeMermaid = document.getElementById('includeMermaidInExport').checked;
+    const totalOps = scenariosList.reduce((a, s) => a + computeScenarioMonthlyOps(s), 0);
+
+    const lines = [
+      `# CAHIER DE CADRAGE ARCHITECTURE MAKE — ${project}`,
+      '',
+      '## 1. Gouvernance Globale du Projet',
+      `- **Dossier Projet :** ${project}`,
+      `- **Nombre de scénarios :** ${scenariosList.length}`,
+      `- **Relation inter-scénarios :** ${document.getElementById('interScenarioRelation').value}`,
+      `- **Crédits mensuels estimés (marge haute +25 %) :** ~${totalOps.toLocaleString('fr-FR')} crédits/mois`,
+      '',
+      '## 2. Besoin global exprimé & Précisions',
+      `> ${(document.getElementById('scenarioInput').value.trim() || '[Non renseigné]').replace(/\n/g, '\n> ')}`
+    ];
+
+    if (currentClarifications.trim()) {
+      lines.push('', `**Précisions globales validées :** ${currentClarifications.trim()}`);
+    } else if (currentMissingItems.length > 0) {
+      lines.push('', '**Points restant à préciser :**');
+      currentMissingItems.forEach(item => lines.push(`- ${item.replace(/<[^>]*>/g, '')}`));
+    }
+
+    let nextSec = 3;
+    if (attachedFiles.length > 0) {
+      lines.push('', `## ${nextSec}. Pièces jointes & Livrables de référence (${attachedFiles.length})`);
+      attachedFiles.forEach((f, i) => {
+        lines.push(`- **${i + 1}. [${f.docType}]** \`${f.name}\` (${f.sizeKb} Ko)${f.quickNote ? ' — ' + f.quickNote : ''}`);
+        if (f.isTextReadable && f.textContent) {
+          if (f.truncated) {
+            lines.push(`  *(⚠️ Contenu tronqué à ${f.textContent.length.toLocaleString('fr-FR')} / ${f.originalLength.toLocaleString('fr-FR')} caractères)*`);
+          }
+          lines.push('```text', f.textContent.trim(), '```');
+        } else {
+          lines.push(`  *(Document visuel / PDF — penser à joindre \`${f.name}\` manuellement dans la conversation IA)*`);
+        }
+      });
+      nextSec++;
+    }
+
+    lines.push('', `## ${nextSec}. Détail des scénarios Make à construire`);
+    scenariosList.forEach(sc => {
+      const st = sc.settings || { sequential: false, confidential: false, dlq: true };
+      lines.push(
+        '',
+        '---',
+        `### SCÉNARIO ${sc.code} : ${sc.customTitle}`,
+        `- **Source de détection :** ${sc.originSource || 'Énoncé principal'}`,
+        `- **Déclenchement :** ${sc.schedulingMode} | **Forfait cible :** ${sc.makePlan}`,
+        `- **Clé d'unicité :** ${sc.uniqueKey} | **Error Handler :** ${sc.errorPolicy}`,
+        `- **Scenario settings :** Sequential processing = \`${st.sequential ? 'ON' : 'OFF'}\` | Data is confidential = \`${st.confidential ? 'ON' : 'OFF'}\` | Store Incomplete Executions = \`${st.dlq ? 'ON' : 'OFF'}\``,
+        `- **Volume estimé (prudent) :** ${sc.runsPerDay || 1} exécutions/jour ≈ **${computeScenarioMonthlyOps(sc).toLocaleString('fr-FR')} crédits/mois**`
+      );
+      if (includeMermaid) {
+        lines.push('', '```mermaid', buildMermaidCode(sc), '```');
+      }
+      lines.push('');
+      sc.nodes.forEach((n, i) => {
+        const bLabel = n.branch ? ` [Branche ${n.branch}]` : '';
+        if (n.filterBefore) lines.push(`   [FILTRE${bLabel}] ${n.filterBefore}`);
+        lines.push(
+          `#### ${sc.code}.${i + 1}${bLabel} — ${n.name}`,
+          `- **Module Make (EN) :** \`${n.enModule}\``,
+          `- **Rôle :** ${n.role}`
+        );
+        (n.questions || []).forEach(q => lines.push(`- **Question :** ${q}`));
+        if (n.answer && n.answer.trim()) {
+          lines.push(`- ✅ **Réponse validée :** ${n.answer.trim()}`);
+        } else {
+          lines.push(`- ⏳ **Réponse :** _[En attente de précision]_`);
+        }
+        if (n.mappings && n.mappings.length) {
+          lines.push('- **Mapping Source → Cible :**');
+          n.mappings.forEach(m => {
+            if (m.target || m.source) {
+              lines.push(`  - \`${m.target}\` ← \`${m.source}\`${m.transform ? ' (' + m.transform + ')' : ''}`);
+            }
+          });
+        }
+        lines.push('');
+      });
+    });
+
+    return lines.join('\n');
+  }
+
+  function buildAiPromptMarkdown() {
+    const spec = buildSpecMarkdown();
+    const docUrl = getSavedDocUrl();
+    const hasBinary = attachedFiles.some(f => !f.isTextReadable);
+    const lines = [
+      `Tu es un architecte senior spécialisé sur Make (ex-Integromat), expert de la documentation officielle (${docUrl}), des fonctions Make (parseDate, formatDate, ifempty, map, get, replace, Regex), du contrôle de flux (Router, Iterator, Aggregators) et de la gestion d'erreurs (Break, Resume, Ignore, Rollback, Commit).`,
+      '',
+      `À partir du cahier des charges ci-dessous (${scenariosList.length} scénario${scenariosList.length > 1 ? 's' : ''} Make) et des livrables joints, fournis-moi le guide de construction complet et directement exécutable dans l'interface Make :`
+    ];
+    if (hasBinary) {
+      lines.push('⚠️ *Note : Des fichiers visuels/PDF sont référencés ci-dessous — pense à vérifier leur contenu joint pour lire exactement le nom des tables, des champs et les transitions métier.*');
+    }
+    lines.push(
+      '1. **Vérification globale & Cohérence inter-scénarios :** Signale toute incohérence entre les livrables (ERD, BPMN, Note de cadrage), les mappings et les scénarios Make, ainsi que toute information bloquante manquante.',
+      '2. **Configuration scénario par scénario et module par module (dans l\'ordre exact) :**',
+      '   - Nom exact du module en anglais dans Make et titre de renommage recommandé (`[Action] - [Outil] - Table [Nom_Table] ([Critère])`).',
+      '   - Paramétrage exact de chaque champ (Connection, Base/Spreadsheet, Table, Limit, Return properties).',
+      '   - Syntaxe exacte des **Filtres** entre les modules (Condition, Opérateur Make exact comme `Text operators: Equal to`, `Basic operators: Exists`, et libellé du filtre).',
+      '   - Formules Make prêtes à copier-coller avec la syntaxe exacte des variables (ex. : `{{1.email}}`, `{{formatDate(1.created_at; "YYYY-MM-DD")}}`, `{{ifempty(1.phone; "Non renseigné")}}`).',
+      '3. **Gestion des erreurs & Scenario settings :** Configuration exacte de l\'Error Handler et validation des options (*Sequential processing*, *Data is confidential*, *Allow storing of Incomplete Executions*).',
+      '4. **Plan de test avant activation (*Run once*) :** Les 3 cas limites à tester par scénario avant de passer sur ON.',
+      '',
+      '---',
+      '',
+      spec
+    );
+    return lines.join('\n');
+  }
+
+  function updateExport() {
+    if (!scenariosList.length) return;
+    const out = document.getElementById('exportOutput');
+    if (currentExportMode === 'prompt') out.textContent = buildAiPromptMarkdown();
+    else if (currentExportMode === 'mermaid') out.textContent = buildMermaidCode(scenariosList[activeScenarioIdx]);
+    else if (currentExportMode === 'blueprint') out.textContent = JSON.stringify(buildBlueprintJsonObject(scenariosList[activeScenarioIdx]), null, 2);
+    else out.textContent = buildSpecMarkdown();
+    renderBlueprintTools();
+  }
+
+  function copyText(txt, msg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => showToast(msg)).catch(() => fallbackCopy(txt, msg));
+    } else {
+      fallbackCopy(txt, msg);
+    }
+  }
+  function fallbackCopy(txt, msg) {
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast(msg);
+  }
+  function copySpecOnly() { switchExportView('spec'); copyText(buildSpecMarkdown(), '✅ Cahier des charges copié !'); }
+  // ==========================================
+  // BOUCLE IA : prompt de structuration (JSON) + import de la réponse
+  // ==========================================
+  function buildAiJsonPrompt() {
+    const sched = selectValues('schedulingMode');
+    const errs = selectValues('errorPolicy');
+    const plans = selectValues('makePlan');
+    const enonce = document.getElementById('scenarioInput').value.trim();
+    const textDocs = attachedFiles.filter(f => f.isTextReadable && f.textContent)
+      .map(f => `#### ${f.docType} — ${f.name}${f.truncated ? ' (extrait tronqué)' : ''}\n${f.textContent}`);
+    const binDocs = attachedFiles.filter(f => !f.isTextReadable)
+      .map(f => `- ${f.docType} : ${f.name} (fichier à joindre à la conversation)`);
+    const L = [];
+    L.push("Tu es un architecte senior spécialisé sur Make (ex-Integromat). À partir du besoin ci-dessous, structure les scénarios Make et réponds UNIQUEMENT par un bloc JSON respectant exactement le schéma suivant.");
+    L.push('');
+    L.push('## Schéma attendu');
+    L.push('```json');
+    L.push(JSON.stringify({
+      scenarios: [{
+        customTitle: '01 - Tally vers Airtable - Gestion Contacts',
+        sourceLabel: 'Tally',
+        targetLabel: 'Airtable',
+        schedulingMode: sched[0] || '',
+        errorPolicy: errs[0] || '',
+        makePlan: plans[0] || '',
+        runsPerDay: 25,
+        uniqueKey: 'Email',
+        settings: { sequential: false, confidential: false, dlq: true },
+        nodes: [{
+          step: 'TRIGGER',
+          branch: '',
+          name: 'Watch - Tally - Réponses',
+          enModule: 'Tally > Watch New Responses',
+          filterBefore: '',
+          role: 'Déclenche le scénario à chaque réponse.',
+          questions: ['Quel formulaire exact ?'],
+          answer: '',
+          mappings: [{ target: 'Email', source: '{{1.email}}', transform: 'lower()' }]
+        }]
+      }],
+      clarifications: 'Texte libre (optionnel)',
+      missingItems: ['Information bloquante manquante (texte brut, sans HTML)']
+    }, null, 2));
+    L.push('```');
+    L.push('');
+    L.push('## Règles');
+    L.push('- Un scénario = un déclencheur indépendant. `nodes` est ordonné ; le numéro d\'un module dans les formules `{{n.champ}}` est sa position (1 = premier nœud).');
+    L.push('- `enModule` : nom exact du module Make en anglais, format « Application > Module » (ex. « Airtable > Search Records », « Flow Control > Iterator », « Tools > Set multiple variables »).');
+    L.push('- `step` : TRIGGER, SEARCH, ROUTER, CREATE, UPDATE, ITERATOR, AGGREGATOR, NOTIFICATION… (majuscules).');
+    L.push('- Router : place un nœud `Flow Control > Router`, puis TOUS les nœuds de la branche A (`"branch": "A"`), puis TOUS ceux de la branche B (`"branch": "B"`), consécutivement. Le tronc commun a `"branch": ""`. Maximum 2 branches.');
+    L.push('- `filterBefore` : filtre posé sur le lien entrant du nœud (ex. « Total number of bundles > 0 »).');
+    L.push('- `schedulingMode`, `errorPolicy`, `makePlan` : recopie EXACTEMENT une des valeurs ci-dessous.');
+    L.push('  - schedulingMode : ' + sched.map(v => '« ' + v + ' »').join(' | '));
+    L.push('  - errorPolicy : ' + errs.map(v => '« ' + v + ' »').join(' | '));
+    L.push('  - makePlan : ' + plans.map(v => '« ' + v + ' »').join(' | '));
+    L.push("- N'invente rien : toute information manquante va dans `missingItems` (texte brut) et le champ concerné reste vide.");
+    L.push('- Format de sortie : UN SEUL bloc ```json, JSON valide (guillemets droits, pas de commentaires, pas de virgule finale), aucun texte avant ni après.');
+    L.push('');
+    L.push('## Besoin à structurer');
+    L.push(enonce || '(aucun énoncé saisi — base-toi sur les documents)');
+    if (currentClarifications.trim()) { L.push(''); L.push('### Précisions globales'); L.push(currentClarifications.trim()); }
+    if (textDocs.length) { L.push(''); L.push('## Documents de référence'); L.push(textDocs.join('\n\n')); }
+    if (binDocs.length) { L.push(''); L.push('## Documents à joindre à la conversation'); L.push(binDocs.join('\n')); }
+    if (scenariosList.length) {
+      L.push('');
+      L.push('## Scénarios actuels à améliorer');
+      L.push("Conserve leur structure, corrige et complète, puis renvoie la liste COMPLÈTE au format ci-dessus.");
+      L.push('```json');
+      L.push(JSON.stringify({ scenarios: scenariosList }, null, 1));
+      L.push('```');
+    }
+    return L.join('\n');
+  }
+
+  function copyAiJsonPrompt() {
+    const hasInput = document.getElementById('scenarioInput').value.trim() || attachedFiles.length || scenariosList.length;
+    if (!hasInput) { showToast("ℹ️ Saisissez d'abord un énoncé ou joignez un document."); return; }
+    copyText(buildAiJsonPrompt(), '🔁 Prompt JSON copié — collez la réponse de l\'IA dans « Boucle IA » !');
+  }
+
+  function extractJsonFromText(text) {
+    let t = String(text || '').trim();
+    if (!t) return { error: "Collez d'abord la réponse JSON de l'IA." };
+    const fence = t.match(/```(?:json|JSON)?\s*([\s\S]*?)```/);
+    if (fence) t = fence[1].trim();
+    const o = t.indexOf('{'), a = t.indexOf('[');
+    let start = -1, closer = '';
+    if (o !== -1 && (a === -1 || o < a)) { start = o; closer = '}'; }
+    else if (a !== -1) { start = a; closer = ']'; }
+    if (start === -1) return { error: 'Aucun JSON détecté dans le texte collé.' };
+    const end = t.lastIndexOf(closer);
+    if (end <= start) return { error: "JSON incomplet (fermeture manquante) — la réponse de l'IA a peut-être été coupée." };
+    const candidate = t.slice(start, end + 1);
+    const attempts = [
+      candidate,
+      candidate.replace(/[\u201C\u201D]/g, '"').replace(/,\s*([}\]])/g, '$1')
+    ];
+    let lastErr = null;
+    for (const att of attempts) {
+      try { return { data: JSON.parse(att) }; } catch (e) { lastErr = e; }
+    }
+    return { error: 'JSON invalide : ' + (lastErr && lastErr.message ? lastErr.message : 'erreur de syntaxe') };
+  }
+
+  function aiPayloadToScenarios(data, startIndex) {
+    const warnings = [], errors = [], scenarios = [];
+    let list = null, meta = {};
+    if (Array.isArray(data)) list = data;
+    else if (data && Array.isArray(data.scenarios)) { list = data.scenarios; meta = data; }
+    else if (data && Array.isArray(data.nodes)) list = [data];
+    else errors.push('Structure non reconnue : un objet { "scenarios": [ ... ] } est attendu.');
+    if (list) {
+      list.slice(0, MAX_SCENARIOS_IMPORT).forEach((raw, i) => {
+        if (!raw || typeof raw !== 'object' || !Array.isArray(raw.nodes) || raw.nodes.length === 0) {
+          errors.push(`Scénario n°${i + 1} ignoré : aucun tableau "nodes" exploitable.`);
+          return;
+        }
+        const sc = normalizeScenario(Object.assign({}, raw, { code: '' }), startIndex + scenarios.length, warnings);
+        if (!str(raw.originSource).trim()) sc.originSource = 'Import IA';
+        scenarios.push(sc);
+      });
+      if (list.length > MAX_SCENARIOS_IMPORT) warnings.push(`Au-delà de ${MAX_SCENARIOS_IMPORT} scénarios, les suivants sont ignorés.`);
+      if (!scenarios.length && !errors.length) errors.push('Aucun scénario exploitable dans la réponse.');
+    }
+    const missing = Array.isArray(meta.missingItems) ? meta.missingItems.map(m => escapeHtml(str(m, 600))).filter(Boolean) : [];
+    return { scenarios, warnings, errors, missingItems: missing, clarifications: str(meta.clarifications, 4000).trim() };
+  }
+
+  function showAiImportReport(kind, title, items) {
+    const box = document.getElementById('aiImportReport');
+    box.style.display = 'block';
+    box.className = 'ai-report ' + kind;
+    box.innerHTML = `<strong>${escapeHtml(title)}</strong>` +
+      (items && items.length ? `<ul>${items.map(i => `<li>${escapeHtml(i)}</li>`).join('')}</ul>` : '');
+  }
+
+  function resetAiImportUI() {
+    const input = document.getElementById('aiImportInput');
+    const box = document.getElementById('aiImportReport');
+    if (input) input.value = '';
+    if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+  }
+
+  function importAiResponse() {
+    const parsed = extractJsonFromText(document.getElementById('aiImportInput').value);
+    if (parsed.error) { showAiImportReport('err', '❌ Import impossible', [parsed.error]); return; }
+    const append = document.getElementById('aiImportMode').value === 'append' && scenariosList.length > 0;
+    const res = aiPayloadToScenarios(parsed.data, append ? scenariosList.length : 0);
+    if (!res.scenarios.length) { showAiImportReport('err', '❌ Import impossible', res.errors); return; }
+    if (!append && scenariosList.length > 0 &&
+        !confirm(`Remplacer les ${scenariosList.length} scénario(x) actuel(s) par les ${res.scenarios.length} proposé(s) par l'IA ?`)) return;
+
+    if (append) {
+      activeScenarioIdx = scenariosList.length;
+      scenariosList = scenariosList.concat(res.scenarios);
+      currentMissingItems = currentMissingItems.concat(res.missingItems);
+    } else {
+      scenariosList = res.scenarios;
+      activeScenarioIdx = 0;
+      currentMissingItems = res.missingItems;
+    }
+    if (res.clarifications && !currentClarifications.includes(res.clarifications)) {
+      currentClarifications = (currentClarifications ? currentClarifications + '\n' : '') + res.clarifications;
+    }
+    showWorkspaceCards();
+    renderAuditSection();
+    renderScenarioPills();
+    loadActiveScenarioUI();
+    autoSaveProject();
+
+    const totalNodes = res.scenarios.reduce((acc, s) => acc + s.nodes.length, 0);
+    const issues = res.errors.concat(res.warnings);
+    showAiImportReport(issues.length ? 'warn' : 'ok',
+      `✅ ${res.scenarios.length} scénario${res.scenarios.length > 1 ? 's' : ''} importé${res.scenarios.length > 1 ? 's' : ''} (${totalNodes} nœuds)` +
+        (issues.length ? ` — ${issues.length} point${issues.length > 1 ? 's' : ''} à vérifier :` : ''), issues);
+    showToast('🤖 Réponse IA importée dans le projet');
+    const bar = document.getElementById('multiScenarioBar');
+    if (bar && bar.scrollIntoView) bar.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function copyAiPrompt() { switchExportView('prompt'); copyText(buildAiPromptMarkdown(), '🤖 Prompt IA détaillé copié !'); }
+  function downloadBlueprintJson() {
+    const sc = scenariosList[activeScenarioIdx];
+    if (!sc) return;
+    const blob = new Blob([JSON.stringify(buildBlueprintJsonObject(sc), null, 2)], { type: 'application/json;charset=utf-8' });
+    safeDownloadBlob(blob, `Squelette_Make_Scenario_${sc.code}.json`);
+    showToast(`⬇️ Squelette JSON du scénario ${sc.code} téléchargé !`);
+  }
+
+  // ==========================================
+  // TAB 2: NAMING GENERATOR
+  // ==========================================
+  function generateNaming() {
+    const f = document.getElementById('nmFolder').value || 'Client';
+    const o = document.getElementById('nmOrder').value || '01';
+    const s = document.getElementById('nmSource').value || 'Source';
+    const t = document.getElementById('nmTarget').value || 'Cible';
+    const tb = document.getElementById('nmTable').value || 'Table';
+    const c = document.getElementById('nmCrit').value || 'Critère';
+    document.getElementById('namingOutput').textContent = [
+      `📁 DOSSIER MAKE : ${f}`,
+      `📄 NOM DU SCÉNARIO : ${o} - ${s} vers ${t} - Gestion [${tb}]`,
+      '',
+      '🧩 NOMMAGE DES NŒUDS (MODULES) :',
+      ` • Trigger   : Trigger - ${s} (Watch / Webhook)`,
+      ` • Variables : Variables - Config [${tb}] (Tools > Set multiple variables)`,
+      ` • Filtre    : Filtre : ${c} valide`,
+      ` • Recherche : Recherche - ${t} - Table [${tb}] (${c})`,
+      ` • MAJ (Br.A): MAJ - ${t} - Table [${tb}] (${c})`,
+      ` • Création  : Création - ${t} - Table [${tb}]`
+    ].join('\n');
+  }
+
+  // ==========================================
+  // TAB 3: WEIGHTED Q&A ENGINE & DOC URL
+  // ==========================================
+  function getSavedDocUrl() {
+    return sanitizeHttpUrl(safeStorageGet(DOC_URL_KEY), DEFAULT_MAKE_DOC_URL);
+  }
+  function saveDocUrl() {
+    const typed = document.getElementById('makeDocUrlInput').value.trim();
+    const val = sanitizeHttpUrl(typed, DEFAULT_MAKE_DOC_URL);
+    if (typed && val === DEFAULT_MAKE_DOC_URL && typed !== DEFAULT_MAKE_DOC_URL) {
+      showToast("⚠️ URL invalide (http/https uniquement) — URL par défaut restaurée");
+    } else {
+      showToast('🔗 URL de documentation enregistrée');
+    }
+    document.getElementById('makeDocUrlInput').value = val;
+    safeStorageSet(DOC_URL_KEY, val);
+    if (scenariosList.length) updateExport();
+  }
+  function resetDocUrl() {
+    document.getElementById('makeDocUrlInput').value = DEFAULT_MAKE_DOC_URL;
+    saveDocUrl();
+  }
+  function openDocUrl() {
+    window.open(getSavedDocUrl(), '_blank', 'noopener,noreferrer');
+  }
+  function askPresetQuestion(q) {
+    document.getElementById('makeQuestionInput').value = q;
+    answerMakeQuestion();
+  }
+
+  const kb = [
+    {
+      kw: [{ w: 'webhook', s: 3 }, { w: 'instant', s: 3 }, { w: 'polling', s: 4 }, { w: 'watch', s: 2 }, { w: 'trigger', s: 2 }, { w: 'déclencheur', s: 2 }],
+      t: 'Instant Webhook vs Polling Trigger',
+      a: '• <strong>Instant Trigger (Webhook) :</strong> s\'exécute uniquement quand un événement arrive (0 crédit au repos). Ex : <code>Webhooks &gt; Custom webhook</code>.<br>• <strong>Polling Trigger (Watch) :</strong> interroge l\'API à intervalle régulier (1 crédit par vérification, même sans donnée).<br>• Pensez à vérifier <em>Choose where to start</em> avant activation.',
+      formula: '',
+      docPath: 'scenarios/triggers'
+    },
+    {
+      kw: [{ w: '429', s: 6 }, { w: 'too many requests', s: 6 }, { w: 'rate limit', s: 5 }, { w: 'rate-limit', s: 5 }, { w: 'sleep', s: 4 }, { w: 'trop de requêtes', s: 5 }],
+      t: 'Erreur HTTP 429 & Rate Limits',
+      a: '• <strong>Cause :</strong> l\'API cible reçoit trop de requêtes par seconde (ex. Airtable, Notion), souvent dans une boucle.<br>• <strong>Solution préventive :</strong> ajoutez un module <code>Tools &gt; Sleep</code> (1 à 2 secondes) juste avant le module API.<br>• <strong>Solution curative :</strong> rattachez un Error Handler <strong>Break</strong> avec délai de reprise auto.',
+      formula: '',
+      docPath: 'errors/types-of-errors'
+    },
+    {
+      kw: [{ w: 'iterator', s: 4 }, { w: 'aggregator', s: 4 }, { w: 'array', s: 2 }, { w: 'tableau', s: 2 }, { w: 'liste', s: 1 }, { w: 'boucle', s: 3 }],
+      t: 'Traitement des listes : Iterator & Aggregator',
+      a: '• <strong>Flow Control &gt; Iterator :</strong> découpe un tableau en bundles individuels.<br>• <strong>Tools &gt; Text / Array aggregator :</strong> regroupe ces bundles en un seul avant l\'envoi final.<br>• Sélectionnez toujours le <em>Source Module</em> exact (l\'Iterator) pour éviter les notifications multiples.',
+      formula: '',
+      docPath: 'modules/flow-control'
+    },
+    {
+      kw: [{ w: 'error handler', s: 5 }, { w: 'break', s: 4 }, { w: 'resume', s: 4 }, { w: 'ignore', s: 4 }, { w: 'rollback', s: 4 }, { w: 'commit', s: 4 }, { w: 'incomplete', s: 3 }, { w: 'erreur', s: 1 }, { w: 'error', s: 1 }],
+      t: 'Les 5 Error Handlers officiels Make',
+      a: '• <strong>Break :</strong> stocke dans <em>Incomplete Executions</em> + retry auto.<br>• <strong>Resume :</strong> injecte une valeur de repli et continue.<br>• <strong>Ignore :</strong> saute le bundle en erreur.<br>• <strong>Rollback :</strong> annule les transactions ACID.<br>• <strong>Commit :</strong> valide l\'existant avant arrêt.',
+      formula: '',
+      docPath: 'errors/error-handlers'
+    },
+    {
+      kw: [{ w: 'parsedate', s: 5 }, { w: 'formatdate', s: 5 }, { w: 'date', s: 3 }, { w: 'heure', s: 2 }, { w: 'fuseau', s: 3 }, { w: 'timezone', s: 3 }],
+      t: 'Formules Dates (parseDate & formatDate)',
+      a: 'Convertit un texte FR en date exploitable puis la reformate au standard ISO ou FR (avec fuseau <code>Europe/Paris</code>).',
+      formula: '{{formatDate(parseDate("15/12/2026 14:30"; "DD/MM/YYYY HH:mm"; "Europe/Paris"); "YYYY-MM-DD")}}',
+      docPath: 'functions/date-and-time-functions'
+    },
+    {
+      kw: [{ w: 'data store', s: 5 }, { w: 'datastore', s: 5 }, { w: 'sequential', s: 5 }, { w: 'séquentiel', s: 5 }, { w: 'confidential', s: 4 }, { w: 'rgpd', s: 3 }, { w: 'doublon', s: 2 }],
+      t: 'Data Store & Paramètres avancés',
+      a: '• <strong>Data store :</strong> mémorise les IDs déjà traités pour garantir l\'idempotence.<br>• <strong>Sequential processing :</strong> attend la fin d\'une exécution avant de lancer la suivante.<br>• <strong>Data is confidential :</strong> masque les payloads dans les logs d\'exécution.',
+      formula: '',
+      docPath: 'scenarios/scenario-settings'
+    },
+    {
+      kw: [{ w: 'crédit', s: 4 }, { w: 'credit', s: 4 }, { w: 'opération', s: 3 }, { w: 'operation', s: 3 }, { w: 'quota', s: 3 }, { w: 'facturation', s: 3 }],
+      t: 'Calcul des crédits et opérations',
+      a: '1 action réussie = 1 crédit. Les filtres et routeurs coûtent 0 crédit. Un Aggregator coûte 1 crédit quel que soit le nombre de bundles regroupés. Placer un filtre tôt reste le meilleur levier d\'économie.',
+      formula: '',
+      docPath: 'getting-started/credits'
+    },
+    {
+      kw: [{ w: 'map', s: 4 }, { w: 'get', s: 3 }, { w: 'ifempty', s: 5 }, { w: 'tableau', s: 1 }, { w: 'json', s: 2 }],
+      t: 'Fonctions essentielles : ifempty(), map() et get()',
+      a: '• <strong>ifempty :</strong> évite les erreurs sur les champs vides.<br>• <strong>map :</strong> extrait une propriété précise depuis un tableau d\'objets.<br>• <strong>get :</strong> récupère un élément précis par index ou clé.',
+      formula: '{{ifempty(get(map(1.items; "value"; "name"; "email"); 1); "Non renseigné")}}',
+      docPath: 'functions/array-functions'
+    },
+    {
+      kw: [{ w: 'replace', s: 5 }, { w: 'switch', s: 5 }, { w: 'if(', s: 5 }, { w: 'nettoyer', s: 3 }, { w: 'texte', s: 2 }, { w: 'condition', s: 2 }],
+      t: 'Transformation texte & conditions : replace() / if() / switch()',
+      a: '• <strong>replace :</strong> nettoie ou remplace des caractères (espaces, séparateurs, préfixes).<br>• <strong>if() / switch() :</strong> convertit une valeur selon des règles sans multiplier les branches de Router.',
+      formula: '{{switch(1.statut; "ok"; "Validé"; "wait"; "En attente"; "À vérifier")}}',
+      docPath: 'functions/general-functions'
+    }
+  ];
+
+  function copyLastFormula() {
+    if (lastMatchedKbFormula) copyText(lastMatchedKbFormula, '📋 Formule copiée !');
+  }
+
+  function answerMakeQuestion() {
+    const q = document.getElementById('makeQuestionInput').value.trim();
+    if (!q) return;
+    const base = getSavedDocUrl().replace(/\/+$/, '');
+    const lq = q.toLowerCase();
+
+    let bestHit = null;
+    let bestScore = 0;
+    kb.forEach(entry => {
+      let score = 0;
+      entry.kw.forEach(item => {
+        if (lq.includes(item.w)) score += item.s;
+      });
+      if (score > bestScore) {
+        bestScore = score;
+        bestHit = entry;
+      }
+    });
+
+    const box = document.getElementById('qaAnswerBox');
+    box.style.display = 'block';
+    if (bestHit && bestScore > 0) {
+      lastMatchedKbFormula = bestHit.formula || '';
+      const fHtml = bestHit.formula
+        ? `<div class="formula-row"><code class="formula-code">${escapeHtml(bestHit.formula)}</code><button type="button" class="btn btn-ghost btn-sm" onclick="copyLastFormula()">Copier</button></div>`
+        : '';
+      box.innerHTML = `<strong>📘 ${bestHit.t}</strong><div style="margin:0.42rem 0; font-size:0.88rem;">${bestHit.a}</div>${fHtml}<div style="display:flex; gap:0.65rem; flex-wrap:wrap; font-size:0.83rem; margin-top:0.5rem;"><a href="${escapeHtml(base)}/${bestHit.docPath}" target="_blank" rel="noopener noreferrer">🔗 Section ${escapeHtml(base)} ↗</a> | <a href="${escapeHtml(base)}/search?q=${encodeURIComponent(q)}" target="_blank" rel="noopener noreferrer">🔍 Rechercher « ${escapeHtml(q)} » ↗</a></div>`;
+    } else {
+      lastMatchedKbFormula = '';
+      box.innerHTML = `<strong>🔎 Recherche ciblée</strong><p style="margin:0.4rem 0; font-size:0.88rem;">Aucune fiche locale ne correspond directement. <a href="${escapeHtml(base)}/search?q=${encodeURIComponent(q)}" target="_blank" rel="noopener noreferrer">Rechercher « ${escapeHtml(q)} » sur ${escapeHtml(base)} ↗</a> ou cliquez sur « Copier prompt IA sur cette doc ».</p>`;
+    }
+  }
+
+  function copyDocSearchPrompt() {
+    const q = document.getElementById('makeQuestionInput').value.trim() || '[Question technique Make]';
+    const prompt = [
+      `En te basant sur la documentation officielle Make (${getSavedDocUrl()}), réponds de manière précise et structurée à :`,
+      `> ${q}`,
+      '1. Indique les noms exacts des modules en anglais dans Make.',
+      '2. Fournis la syntaxe exacte des formules ou filtres.',
+      '3. Précise les limites (opérations/crédits, intervalles, Rate Limits, Error Handlers).'
+    ].join('\n');
+    copyText(prompt, '🤖 Prompt doc copié !');
+  }
+
+  // INIT
+  document.getElementById('makeDocUrlInput').value = getSavedDocUrl();
+  generateNaming();
+  fillPlanLimitsForm();
+  loadProjectStore();
+  loadProjectIntoUI(projectStore.projects[projectStore.activeProjectId]);
+</script>
+</body>
+</html>
